@@ -1,530 +1,1509 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>賽馬娘 亮彩爆發機率計算機</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    body {
-      background-color: #f6f8fb;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    .uma-card {
-      background: #ffffff;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-      border: 1px solid #edf2f7;
-    }
-    input[type=range] {
-      accent-color: #2563eb;
-    }
-    details summary::-webkit-details-marker {
-      display: none;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('uma-rainbow-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="icon" href="data:,">
+<title>賽馬娘 亮彩爆發機率計算機</title>
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:#f6f8fb;color:#1e293b;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    padding:16px 16px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),16px);
+  }
+  button,select,summary,input:not([type="checkbox"]){min-height:36px}
+  .wrap{max-width:896px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+  header{text-align:center;position:relative}
+  .theme-toggle{position:absolute;top:0;right:0;font:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;min-height:36px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .theme-toggle:hover{border-color:#93c5fd;color:#2563eb}
+  .theme-toggle svg{width:15px;height:15px;flex:none}
+  .theme-toggle .to-light{display:none}
+  html[data-theme="dark"] .theme-toggle .to-light{display:inline-flex;align-items:center;gap:6px}
+  html[data-theme="dark"] .theme-toggle .to-dark{display:none}
+  .theme-toggle .to-dark{display:inline-flex;align-items:center;gap:6px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:600}
+  .badge svg{width:12px;height:12px}
+  h1{font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.02em;color:#0f172a;margin:8px 0 4px}
+  @media(min-width:768px){body{padding:32px 32px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),32px)}h1{font-size:30px}}
+  .sub{font-size:12px;color:#64748b;margin:0}
+  @media(min-width:640px){.sub{font-size:14px}}
+  .uma-card{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);border:1px solid #edf2f7}
+  details.uma-card{overflow:visible}
+  summary{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;user-select:none;border-bottom:1px solid #f1f5f9;background:#fff;border-radius:16px 16px 0 0}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:#f8fafc}
+  .sum-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sum-left .t{font-size:16px;font-weight:700;color:#1e293b}
+  .pill{font-size:12px;background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:999px;font-weight:500}
+  .chev{width:16px;height:16px;color:#94a3b8;transition:transform .2s;flex:none}
+  details[open] .chev{transform:rotate(180deg)}
+  .ico{width:16px;height:16px;flex:none}
+  .blue{color:#3b82f6}
+  .cards-body{padding:16px 20px;background:#fff}
+  #cards-container{display:flex;flex-direction:column;gap:10px}
+  .card-row{padding:12px;background:#f8fafc;border-radius:12px;border:1px solid rgba(226,232,240,.7);display:flex;flex-direction:column;gap:10px}
+  .card-controls{display:flex;flex-direction:column;gap:10px}
+  @media(min-width:640px){.card-controls{flex-direction:row;align-items:center}}
+  .card-head{display:flex;align-items:center;gap:8px}
+  .card-idx{font-size:12px;font-weight:700;color:#94a3b8;width:20px}
+  select{font:inherit}
+  .card-type-select{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b}
+  .card-mid{flex:1;width:100%;display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+  @media(min-width:640px){.card-mid{flex-wrap:nowrap}}
+  .rate-label{font-size:12px;color:#64748b;font-weight:500;white-space:nowrap}
+  input[type=range]{accent-color:#2563eb;flex:1 1 110px;min-width:40px;height:36px;margin:0;cursor:pointer}
+  .card-num{width:56px;flex:none;text-align:center;font-size:12px;font-weight:700;border:1px solid #e2e8f0;border-radius:8px;padding:4px 2px;background:#fff;color:#1e293b}
+  .card-friend-label{display:flex;align-items:center;gap:5px;font-size:12px;user-select:none;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;flex:none;min-height:36px}
+  .card-friend-label:hover{border-color:#93c5fd}
+  .card-friend-label input{width:14px;height:14px;margin:0;accent-color:#2563eb;flex:none}
+  .card-friend-label .fl{color:#475569;font-weight:500;font-size:11px;white-space:nowrap}
+  .card-friend-label .fl b{color:#2563eb}
+  .card-out{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+  @media(min-width:640px){.card-out{width:176px;flex:none;justify-content:flex-end;text-align:right}}
+  .formula{color:#94a3b8;font-size:11px;white-space:nowrap}
+  .prob{font-weight:800;color:#2563eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;white-space:nowrap}
+  .disabled{opacity:.4;cursor:not-allowed !important;pointer-events:none}
+
+  section.uma-card{padding:16px}
+  @media(min-width:640px){section.uma-card{padding:20px}}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #f1f5f9;padding-bottom:12px;flex-wrap:wrap}
+  .sec-head h2{font-size:16px;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;color:#1e293b}
+  .extra-badge{font-size:12px;background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:999px;font-family:ui-monospace,Menlo,monospace}
+  .extra-badge b{color:#2563eb}
+  .grid2{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+  @media(min-width:768px){.grid2{grid-template-columns:1fr 1fr}}
+  .subbox{background:#f8fafc;padding:14px;border-radius:12px;border:1px solid rgba(226,232,240,.7)}
+  .subbox-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+  .subbox-head .lbl{font-size:12px;font-weight:600;color:#334155;display:flex;align-items:center;gap:5px}
+  .hint{font-size:10px;color:#d97706;font-weight:500}
+  .hint[hidden]{display:none}
+  .outing-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+  @media(min-width:640px){.outing-grid{grid-template-columns:repeat(4,1fr)}}
+  .outing-btn{font:inherit;padding:8px;border-radius:8px;font-weight:500;border:1px solid #e2e8f0;text-align:center;background:#fff;color:#475569;cursor:pointer;line-height:1.35;min-height:48px}
+  .outing-btn:hover{background:#f1f5f9}
+  .outing-btn.active{border-color:#3b82f6;color:#2563eb;box-shadow:0 1px 2px rgba(0,0,0,.05);background:#fff}
+  .outing-btn .v{font-size:10px}
+  .outing-btn .v0{color:#94a3b8}.outing-btn .v20{color:#3b82f6;font-weight:700}
+  .outing-btn .v30{color:#f59e0b;font-weight:700}.outing-btn .v120{color:#f43f5e;font-weight:700}
+  .train-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+  .train-label{display:flex;align-items:center;gap:8px;background:#fff;padding:10px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;user-select:none;min-height:52px}
+  .train-label:hover{border-color:#93c5fd}
+  .train-label input{width:16px;height:16px;margin:0;accent-color:#2563eb;flex:none}
+  .train-label .tt{font-weight:700;color:#334155}
+  .train-label .tv{font-size:11px;font-weight:600}
+  .tv.blue-t{color:#2563eb}.tv.indigo-t{color:#4f46e5}
+
+  .fac-wrap{margin-top:20px}
+  .fac-title{font-size:12px;font-weight:600;color:#475569;display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+  .fac-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;font-size:12px;text-align:center;font-weight:500}
+  .fac{grid-column:span 2}
+  .fac:nth-child(4),.fac:nth-child(5){grid-column:span 3}
+  @media(min-width:640px){.fac-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.fac,.fac:nth-child(4),.fac:nth-child(5){grid-column:span 1}}
+  .fac{padding:6px 4px;border-radius:12px;border:1px solid;min-width:0}
+  @media(min-width:640px){.fac{padding:8px}}
+  .fac .fname{display:block;font-weight:700;margin-bottom:4px;white-space:nowrap}
+  .fac select{width:100%;min-width:0;border-radius:6px;border:1px solid #cbd5e1;background:#fff;padding:4px;text-align:center;font-weight:700;color:#334155;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .fac.speed{background:rgba(239,246,255,.7);border-color:#bfdbfe}.fac.speed .fname{color:#1d4ed8}
+  .fac.stamina{background:rgba(254,242,242,.7);border-color:#fecaca}.fac.stamina .fname{color:#b91c1c}
+  .fac.power{background:rgba(255,251,235,.7);border-color:#fde68a}.fac.power .fname{color:#b45309}
+  .fac.guts{background:rgba(253,242,248,.7);border-color:#fbcfe8}.fac.guts .fname{color:#be185d}
+  .fac.wisdom{background:rgba(236,253,245,.7);border-color:#a7f3d0}.fac.wisdom .fname{color:#047857}
+
+  .stats{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{padding:16px;border-radius:16px;border:1px solid;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .stat.ev{background:linear-gradient(to bottom right,#eff6ff,rgba(219,234,254,.5));border-color:rgba(191,219,254,.8)}
+  .stat.ge3{background:linear-gradient(to bottom right,#faf5ff,rgba(224,231,255,.5));border-color:rgba(233,213,255,.8)}
+  .stat .st{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .stat.ev .st{color:#1d4ed8}.stat.ge3 .st{color:#7e22ce}
+  .stat .sv{font-size:28px;font-weight:900;margin-top:4px;line-height:1.15}
+  @media(min-width:640px){.stat .sv{font-size:30px}}
+  .stat.ev .sv{color:#1e3a8a}.stat.ge3 .sv{color:#581c87}
+  .stat .sd{font-size:11px;margin-top:2px}
+  .stat.ev .sd{color:rgba(37,99,235,.8)}.stat.ge3 .sd{color:rgba(147,51,234,.8)}
+  .stat .sicon{width:48px;height:48px;flex:none;border-radius:12px;background:rgba(255,255,255,.8);box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+  .stat.ev .sicon{color:#2563eb}.stat.ge3 .sicon{color:#9333ea}
+
+  .dist{padding-top:16px;margin-top:16px}
+  .dist-head{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+  @media(min-width:640px){.dist-head{flex-direction:row;justify-content:space-between;align-items:center}}
+  .dist-head h3{font-size:14px;font-weight:700;color:#334155;margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .formula-note{font-size:11px;color:#94a3b8;font-family:ui-monospace,Menlo,monospace}
+  #prob-bars{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:flex;flex-direction:column;gap:4px}
+  .bar-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;gap:8px}
+  .bar-name{display:flex;align-items:center;gap:6px}
+  .bar-num{width:16px;height:16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;background:#f1f5f9;color:#334155;flex:none}
+  .bar-pct{font-family:ui-monospace,Menlo,monospace}
+  .c-slate{color:#334155}.c-blue{color:#1d4ed8;font-weight:700}.c-purple{color:#7e22ce;font-weight:700}
+  .bar-track{width:100%;background:#f1f5f9;border-radius:999px;height:12px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;transition:width .3s}
+  .fill-slate{background:#cbd5e1}.fill-blue{background:#3b82f6}
+  .fill-purple{background:linear-gradient(to right,#a855f7,#4f46e5)}
+  .picker{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+  .picker-open{flex:1 1 200px;min-width:0;display:flex;align-items:center;gap:10px;font:inherit;text-align:left;padding:6px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1e293b;cursor:pointer;min-height:48px}
+  .picker-open:hover{border-color:#93c5fd}
+  .picker-open .thumb{width:38px;height:38px;flex:none;border-radius:9px;object-fit:cover;background:#e2e8f0}
+  .picker-open .thumb-empty{display:flex;align-items:center;justify-content:center;color:#94a3b8;background:#f1f5f9}
+  .picker-open .thumb-empty svg{width:18px;height:18px}
+  .picker-open .pname{flex:1;min-width:0}
+  .picker-open .pname .n{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .picker-open .pname .t{display:block;font-size:11px;color:#94a3b8;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .picker-open.empty .pname .n{color:#64748b;font-weight:600}
+  .picker-open .chev2{width:16px;height:16px;color:#94a3b8;flex:none}
+  .picker-lb{font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b}
+  .picker-clear{font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer}
+  .picker-clear:hover{border-color:#93c5fd;color:#2563eb}
+  @media(max-width:480px){.picker{gap:6px}.picker-open{gap:8px;padding:6px 8px}.picker-open .thumb{width:34px;height:34px}.picker-open .chev2{display:none}}
+
+  /* 選擇支援卡彈窗（與主頁相同淺色主題） */
+  body.cp-lock{overflow:hidden}
+  .cp-backdrop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;animation:cp-fade .18s ease-out}
+  .cp-backdrop[hidden]{display:none}
+  @keyframes cp-fade{from{opacity:0}}
+  @keyframes cp-up{from{transform:translateY(24px);opacity:.6}}
+  .cp-sheet{width:100%;max-width:760px;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;background:#f6f8fb;color:#1e293b;border-radius:20px 20px 0 0;box-shadow:0 -12px 44px rgba(15,23,42,.25);animation:cp-up .22s ease-out}
+  @media(min-width:640px){.cp-backdrop{align-items:center;padding:24px}.cp-sheet{height:auto;max-height:min(88dvh,860px);border-radius:20px}}
+  .cp-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid #f1f5f9;background:#fff;border-radius:20px 20px 0 0;flex:none}
+  .cp-head h2{margin:0;font-size:21px;font-weight:700;letter-spacing:.02em;color:#0f172a}
+  .cp-close{font:inherit;width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#64748b;cursor:pointer}
+  .cp-close:hover{background:#f1f5f9;color:#1e293b}
+  .cp-close svg{width:20px;height:20px}
+  .cp-tools{padding:16px 16px 4px;flex:none;background:#fff}
+  @media(min-width:640px){.cp-tools{padding:18px 20px 4px}}
+  .cp-search{width:100%;font:inherit;font-size:16px;padding:13px 16px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;outline:none}
+  .cp-search::placeholder{color:#94a3b8}
+  .cp-search:focus{border-color:#3b82f6;background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+  .cp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  @media(max-width:560px){.cp-tabs{gap:6px;flex-wrap:nowrap}.cp-tabs .cp-tab{font-size:14px;padding:7px 0;flex:1;min-width:0}}
+  .cp-tab{font:inherit;font-size:15px;font-weight:700;white-space:nowrap;padding:8px 18px;border-radius:999px;border:1px solid transparent;cursor:pointer;min-height:40px}
+  .cp-tab[data-type="speed"]{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+  .cp-tab[data-type="stamina"]{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+  .cp-tab[data-type="power"]{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .cp-tab[data-type="guts"]{background:#fdf2f8;color:#be185d;border-color:#fbcfe8}
+  .cp-tab[data-type="wisdom"]{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+  .cp-tab.active{color:#fff}
+  .cp-tab.active[data-type="speed"]{background:#2563eb;border-color:#2563eb}
+  .cp-tab.active[data-type="stamina"]{background:#dc2626;border-color:#dc2626}
+  .cp-tab.active[data-type="power"]{background:#d97706;border-color:#d97706}
+  .cp-tab.active[data-type="guts"]{background:#db2777;border-color:#db2777}
+  .cp-tab.active[data-type="wisdom"]{background:#059669;border-color:#059669}
+  .cp-rarity-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding-bottom:12px;flex-wrap:wrap}
+  .cp-rarity-label{font-size:13px;font-weight:700;color:#64748b}
+  .cp-rarity{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0}
+  .cp-rarity-btn{font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.03em;padding:6px 16px;min-height:34px;border:0;border-radius:999px;background:transparent;color:#64748b;cursor:pointer;white-space:nowrap}
+  .cp-rarity-btn:hover{color:#1e293b}
+  .cp-rarity-btn.active{background:#1e293b;color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+  .cp-rarity-btn.active[data-rarity="SSR"]{background:linear-gradient(90deg,#db2777,#7c3aed,#0284c7)}
+  .cp-rarity-btn.active[data-rarity="SR"]{background:#d97706}
+  .cp-grid{flex:1;min-height:0;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;align-content:start;background:#f6f8fb}
+  @media(min-width:640px){.cp-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 20px}}
+  @media(min-width:900px){.cp-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .cp-tile{position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;padding:16px 6px 14px;border-radius:16px;border:1px solid #e2e8f0;background:#fff;color:#1e293b;cursor:pointer;text-align:center;min-height:44px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+  .cp-tile:hover{background:#f8fafc;border-color:#93c5fd}
+  .cp-tile.selected{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 1px #2563eb inset}
+  .cp-tile .sel-badge{position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;color:#fff;background:#2563eb;border-radius:999px;padding:2px 7px}
+  .cp-thumb{position:relative;width:74px;height:74px;flex:none;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#f1f5f9,#e2e8f0);display:flex;align-items:center;justify-content:center}
+  .cp-thumb.ssr{background:linear-gradient(135deg,#f472b6,#a78bfa,#38bdf8,#34d399,#fbbf24)}
+  .cp-thumb.sr{background:linear-gradient(135deg,#f59e0b,#facc15,#d97706)}
+  .cp-thumb::after{content:attr(data-initial);font-size:26px;font-weight:800;color:#94a3b8}
+  .cp-thumb img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:12px;object-fit:cover}
+  @media(max-width:359px){.cp-thumb{width:62px;height:62px}}
+  .cp-name{font-size:15px;font-weight:600;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1e293b}
+  .cp-title{font-size:10.5px;color:#94a3b8;line-height:1.35;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp-meta{display:flex;align-items:center;gap:7px;margin-top:2px}
+  .cp-ssr{font-size:13px;font-weight:800;letter-spacing:.04em;background:linear-gradient(90deg,#db2777,#7c3aed,#0284c7,#059669);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cp-sr{font-size:13px;font-weight:800;letter-spacing:.04em;color:#b45309}
+  .cp-type-badge{font-size:12px;font-weight:700;border-radius:7px;padding:2px 8px;border:1px solid}
+  .cp-type-badge[data-type="speed"]{color:#1d4ed8;background:#dbeafe;border-color:#bfdbfe}
+  .cp-type-badge[data-type="stamina"]{color:#b91c1c;background:#fee2e2;border-color:#fecaca}
+  .cp-type-badge[data-type="power"]{color:#b45309;background:#fef3c7;border-color:#fde68a}
+  .cp-type-badge[data-type="guts"]{color:#be185d;background:#fce7f3;border-color:#fbcfe8}
+  .cp-type-badge[data-type="wisdom"]{color:#047857;background:#d1fae5;border-color:#a7f3d0}
+  .cp-type-badge[data-type="other"]{color:#0f766e;background:#ccfbf1;border-color:#99f6e4}
+  .cp-empty{grid-column:1/-1;text-align:center;color:#64748b;font-size:14px;line-height:1.7;padding:44px 16px}
+  .cp-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid #f1f5f9;background:#fff}
+  .cp-count{font-size:15px;color:#64748b;font-weight:600}
+  .cp-cancel{font:inherit;font-size:15px;font-weight:600;color:#475569;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:10px 26px;cursor:pointer;min-height:44px}
+  .cp-cancel:hover{background:#f8fafc;border-color:#93c5fd;color:#2563eb}
+  @media(prefers-reduced-motion:reduce){.cp-backdrop,.cp-sheet{animation:none}}
+  .card-note{font-size:11px;color:#64748b;line-height:1.5}
+  .card-note[hidden]{display:none}
+  .card-note b{color:#2563eb}
+  .uniq-toggle{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;font-size:12px;min-height:36px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;cursor:pointer;user-select:none;font-weight:600;color:#475569}
+  .uniq-toggle input{width:14px;height:14px;margin:0;accent-color:#2563eb}
+
+  @media(prefers-reduced-motion:reduce){.bar-fill,.chev{transition:none}}
+
+  /* 深色模式（深藍主題，主頁與選卡彈窗共用） */
+  html{color-scheme:light}
+  html[data-theme="dark"]{color-scheme:dark}
+  body{transition:background-color .2s,color .2s}
+  html[data-theme="dark"] body{background:#0b1322;color:#e6edf7}
+  html[data-theme="dark"] h1{color:#f1f5f9}
+  html[data-theme="dark"] .sub{color:#94a9c4}
+  html[data-theme="dark"] .badge{background:#1e3a5f;color:#93c5fd}
+  html[data-theme="dark"] .theme-toggle{background:#16233c;border-color:#2c3f63;color:#dbe7f5;box-shadow:none}
+  html[data-theme="dark"] .theme-toggle:hover{border-color:#3b82f6;color:#93c5fd}
+  html[data-theme="dark"] .uma-card{background:#131f36;border-color:#24365a;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+  html[data-theme="dark"] summary{background:#131f36;border-bottom-color:#24365a}
+  html[data-theme="dark"] summary:hover{background:#182741}
+  html[data-theme="dark"] .sum-left .t{color:#e6edf7}
+  html[data-theme="dark"] .pill{background:#1c2c4a;color:#a9bcd6}
+  html[data-theme="dark"] .chev{color:#7d93b5}
+  html[data-theme="dark"] .cards-body{background:#131f36;border-radius:0 0 16px 16px}
+  html[data-theme="dark"] .card-row{background:#0f1a2e;border-color:#24365a}
+  html[data-theme="dark"] .card-idx{color:#7d93b5}
+  html[data-theme="dark"] .card-type-select,html[data-theme="dark"] .picker-lb,html[data-theme="dark"] .card-num,html[data-theme="dark"] .fac select{background:#16233c;border-color:#2c3f63;color:#e6edf7}
+  html[data-theme="dark"] .rate-label{color:#a9bcd6}
+  html[data-theme="dark"] .card-friend-label{background:#16233c;border-color:#2c3f63}
+  html[data-theme="dark"] .card-friend-label:hover{border-color:#3b82f6}
+  html[data-theme="dark"] .card-friend-label .fl{color:#c3d2e6}
+  html[data-theme="dark"] .card-friend-label .fl b{color:#93c5fd}
+  html[data-theme="dark"] .formula{color:#7d93b5}
+  html[data-theme="dark"] .prob{color:#93c5fd}
+  html[data-theme="dark"] .picker-open{background:#16233c;border-color:#2c3f63;color:#e6edf7}
+  html[data-theme="dark"] .picker-open:hover{border-color:#3b82f6}
+  html[data-theme="dark"] .picker-open .thumb{background:#24365a}
+  html[data-theme="dark"] .picker-open .thumb-empty{background:#1c2c4a;color:#7d93b5}
+  html[data-theme="dark"] .picker-open .pname .t{color:#8fa5c2}
+  html[data-theme="dark"] .picker-open.empty .pname .n{color:#a9bcd6}
+  html[data-theme="dark"] .picker-open .chev2{color:#7d93b5}
+  html[data-theme="dark"] .picker-clear{background:#16233c;border-color:#2c3f63;color:#a9bcd6}
+  html[data-theme="dark"] .picker-clear:hover{border-color:#3b82f6;color:#93c5fd}
+  html[data-theme="dark"] .card-note{color:#a9bcd6}
+  html[data-theme="dark"] .card-note b{color:#93c5fd}
+  html[data-theme="dark"] .uniq-toggle{background:#16233c;border-color:#2c3f63;color:#c3d2e6}
+  html[data-theme="dark"] .sec-head{border-bottom-color:#24365a}
+  html[data-theme="dark"] .sec-head h2{color:#e6edf7}
+  html[data-theme="dark"] .extra-badge{background:#1c2c4a;color:#c3d2e6}
+  html[data-theme="dark"] .extra-badge b{color:#93c5fd}
+  html[data-theme="dark"] .subbox{background:#0f1a2e;border-color:#24365a}
+  html[data-theme="dark"] .subbox-head .lbl{color:#dbe7f5}
+  html[data-theme="dark"] .hint{color:#fbbf24}
+  html[data-theme="dark"] .outing-btn{background:#16233c;border-color:#2c3f63;color:#c3d2e6}
+  html[data-theme="dark"] .outing-btn:hover{background:#1c2c4a}
+  html[data-theme="dark"] .outing-btn.active{background:#1e3a5f;border-color:#3b82f6;color:#bfdbfe}
+  html[data-theme="dark"] .outing-btn .v0{color:#7d93b5}
+  html[data-theme="dark"] .outing-btn .v20{color:#93c5fd}
+  html[data-theme="dark"] .outing-btn .v30{color:#fbbf24}
+  html[data-theme="dark"] .outing-btn .v120{color:#fb7185}
+  html[data-theme="dark"] .train-label{background:#16233c;border-color:#2c3f63}
+  html[data-theme="dark"] .train-label:hover{border-color:#3b82f6}
+  html[data-theme="dark"] .train-label .tt{color:#dbe7f5}
+  html[data-theme="dark"] .tv.blue-t{color:#93c5fd}
+  html[data-theme="dark"] .tv.indigo-t{color:#a5b4fc}
+  html[data-theme="dark"] .fac-title{color:#c3d2e6}
+  html[data-theme="dark"] .fac.speed{background:rgba(37,99,235,.14);border-color:#2c4a7c}html[data-theme="dark"] .fac.speed .fname{color:#93c5fd}
+  html[data-theme="dark"] .fac.stamina{background:rgba(220,38,38,.13);border-color:#6b2d3a}html[data-theme="dark"] .fac.stamina .fname{color:#fca5a5}
+  html[data-theme="dark"] .fac.power{background:rgba(217,119,6,.13);border-color:#6b4a1f}html[data-theme="dark"] .fac.power .fname{color:#fcd34d}
+  html[data-theme="dark"] .fac.guts{background:rgba(219,39,119,.13);border-color:#6b2d4d}html[data-theme="dark"] .fac.guts .fname{color:#f9a8d4}
+  html[data-theme="dark"] .fac.wisdom{background:rgba(5,150,105,.14);border-color:#1f5c48}html[data-theme="dark"] .fac.wisdom .fname{color:#6ee7b7}
+  html[data-theme="dark"] .stat.ev{background:linear-gradient(to bottom right,#16294d,rgba(30,58,95,.55));border-color:#2c4a7c}
+  html[data-theme="dark"] .stat.ge3{background:linear-gradient(to bottom right,#2a1e4d,rgba(76,29,149,.4));border-color:#4c3575}
+  html[data-theme="dark"] .stat.ev .st{color:#93c5fd}html[data-theme="dark"] .stat.ge3 .st{color:#d8b4fe}
+  html[data-theme="dark"] .stat.ev .sv{color:#dbeafe}html[data-theme="dark"] .stat.ge3 .sv{color:#ede9fe}
+  html[data-theme="dark"] .stat.ev .sd{color:rgba(147,197,253,.85)}html[data-theme="dark"] .stat.ge3 .sd{color:rgba(216,180,254,.85)}
+  html[data-theme="dark"] .stat .sicon{background:rgba(11,19,34,.55);box-shadow:none}
+  html[data-theme="dark"] .stat.ev .sicon{color:#93c5fd}html[data-theme="dark"] .stat.ge3 .sicon{color:#d8b4fe}
+  html[data-theme="dark"] .dist-head h3{color:#dbe7f5}
+  html[data-theme="dark"] .formula-note{color:#7d93b5}
+  html[data-theme="dark"] .bar-num{background:#1c2c4a;color:#c3d2e6}
+  html[data-theme="dark"] .c-slate{color:#c3d2e6}
+  html[data-theme="dark"] .c-blue{color:#93c5fd}
+  html[data-theme="dark"] .c-purple{color:#d8b4fe}
+  html[data-theme="dark"] .bar-track{background:#1c2c4a}
+  html[data-theme="dark"] .fill-slate{background:#47597a}
+  html[data-theme="dark"] .cp-backdrop{background:rgba(2,6,17,.68)}
+  html[data-theme="dark"] .cp-sheet{background:#0d1729;color:#e6edf7;box-shadow:0 -12px 44px rgba(0,0,0,.55)}
+  html[data-theme="dark"] .cp-head{background:#131f36;border-bottom-color:#24365a}
+  html[data-theme="dark"] .cp-head h2{color:#f1f5f9}
+  html[data-theme="dark"] .cp-close{color:#a9bcd6}
+  html[data-theme="dark"] .cp-close:hover{background:#1c2c4a;color:#e6edf7}
+  html[data-theme="dark"] .cp-tools{background:#131f36}
+  html[data-theme="dark"] .cp-search{background:#0f1a2e;border-color:#2c3f63;color:#e6edf7}
+  html[data-theme="dark"] .cp-search::placeholder{color:#7d93b5}
+  html[data-theme="dark"] .cp-search:focus{background:#0f1a2e;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.3)}
+  html[data-theme="dark"] .cp-tab[data-type="speed"]{background:rgba(37,99,235,.16);color:#93c5fd;border-color:#2c4a7c}
+  html[data-theme="dark"] .cp-tab[data-type="stamina"]{background:rgba(220,38,38,.15);color:#fca5a5;border-color:#6b2d3a}
+  html[data-theme="dark"] .cp-tab[data-type="power"]{background:rgba(217,119,6,.15);color:#fcd34d;border-color:#6b4a1f}
+  html[data-theme="dark"] .cp-tab[data-type="guts"]{background:rgba(219,39,119,.15);color:#f9a8d4;border-color:#6b2d4d}
+  html[data-theme="dark"] .cp-tab[data-type="wisdom"]{background:rgba(5,150,105,.16);color:#6ee7b7;border-color:#1f5c48}
+  html[data-theme="dark"] .cp-tab.active{color:#fff}
+  html[data-theme="dark"] .cp-tab.active[data-type="speed"]{background:#2563eb;border-color:#2563eb}
+  html[data-theme="dark"] .cp-tab.active[data-type="stamina"]{background:#dc2626;border-color:#dc2626}
+  html[data-theme="dark"] .cp-tab.active[data-type="power"]{background:#d97706;border-color:#d97706}
+  html[data-theme="dark"] .cp-tab.active[data-type="guts"]{background:#db2777;border-color:#db2777}
+  html[data-theme="dark"] .cp-tab.active[data-type="wisdom"]{background:#059669;border-color:#059669}
+  html[data-theme="dark"] .cp-rarity-label{color:#a9bcd6}
+  html[data-theme="dark"] .cp-rarity{background:#0f1a2e;border-color:#2c3f63}
+  html[data-theme="dark"] .cp-rarity-btn{color:#a9bcd6}
+  html[data-theme="dark"] .cp-rarity-btn:hover{color:#e6edf7}
+  html[data-theme="dark"] .cp-rarity-btn.active{background:#e6edf7;color:#0f172a;box-shadow:none}
+  html[data-theme="dark"] .cp-rarity-btn.active[data-rarity="SSR"]{background:linear-gradient(90deg,#db2777,#7c3aed,#0284c7);color:#fff}
+  html[data-theme="dark"] .cp-rarity-btn.active[data-rarity="SR"]{background:#d97706;color:#fff}
+  html[data-theme="dark"] .cp-grid{background:#0d1729}
+  html[data-theme="dark"] .cp-tile{background:#16233c;border-color:#24365a;color:#e6edf7;box-shadow:none}
+  html[data-theme="dark"] .cp-tile:hover{background:#1c2c4a;border-color:#3b82f6}
+  html[data-theme="dark"] .cp-tile.selected{background:#1e3a5f;border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6 inset}
+  html[data-theme="dark"] .cp-name{color:#e6edf7}
+  html[data-theme="dark"] .cp-title{color:#8fa5c2}
+  html[data-theme="dark"] .cp-sr{color:#fbbf24}
+  html[data-theme="dark"] .cp-type-badge[data-type="speed"]{color:#93c5fd;background:rgba(37,99,235,.18);border-color:#2c4a7c}
+  html[data-theme="dark"] .cp-type-badge[data-type="stamina"]{color:#fca5a5;background:rgba(220,38,38,.16);border-color:#6b2d3a}
+  html[data-theme="dark"] .cp-type-badge[data-type="power"]{color:#fcd34d;background:rgba(217,119,6,.16);border-color:#6b4a1f}
+  html[data-theme="dark"] .cp-type-badge[data-type="guts"]{color:#f9a8d4;background:rgba(219,39,119,.16);border-color:#6b2d4d}
+  html[data-theme="dark"] .cp-type-badge[data-type="wisdom"]{color:#6ee7b7;background:rgba(5,150,105,.18);border-color:#1f5c48}
+  html[data-theme="dark"] .cp-empty{color:#a9bcd6}
+  html[data-theme="dark"] .cp-foot{background:#131f36;border-top-color:#24365a}
+  html[data-theme="dark"] .cp-count{color:#a9bcd6}
+  html[data-theme="dark"] .cp-cancel{background:#16233c;border-color:#2c3f63;color:#dbe7f5}
+  html[data-theme="dark"] .cp-cancel:hover{background:#1c2c4a;border-color:#3b82f6;color:#93c5fd}
+  @media(prefers-reduced-motion:reduce){body{transition:none}}
+</style>
 </head>
-<body class="text-slate-800 p-4 md:p-8">
-  <div class="max-w-4xl mx-auto space-y-5">
+<body>
+<div class="wrap">
 
-    <!-- 頂部標題 -->
-    <header class="text-center space-y-1.5">
-      <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
-        <i class="fa-solid fa-calculator"></i> 劇本爆發精算
-      </div>
-      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
-        賽馬娘無人島劇本同時亮彩機率計算機
-      </h1>
-      <p class="text-xs sm:text-sm text-slate-500">
-        精算 5 張卡同時亮彩機率，讓你可以發上網抱怨(沒有考慮海之家的+10)
-      </p>
-    </header>
+  <header>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="切換深色模式">
+      <span class="to-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>深色</span>
+      <span class="to-light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>淺色</span>
+    </button>
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="15"/></svg>
+      劇本爆發精算
+    </div>
+    <h1>賽馬娘無人島劇本同時亮彩機率計算機</h1>
+    <p class="sub">精算 5 張卡同時亮彩機率，讓你可以發上網抱怨(沒有考慮海之家的+10)</p>
+  </header>
 
-    <!-- 1. 支援卡設定（可折疊） -->
-    <details id="cards-details" class="uma-card group overflow-hidden" open>
-      <summary class="p-4 sm:p-5 flex items-center justify-between cursor-pointer select-none bg-white hover:bg-slate-50/80 transition-colors border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-id-card text-blue-500"></i>
-          <span class="text-base font-bold text-slate-800">支援卡設定</span>
-          <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-medium" id="cards-summary-badge">5 張卡片就緒</span>
-        </div>
-        <div class="flex items-center">
-          <i class="fa-solid fa-chevron-down text-slate-400 text-sm transition-transform duration-200 group-open:rotate-180"></i>
-        </div>
-      </summary>
+  <details id="cards-details" class="uma-card" open>
+    <summary>
+      <span class="sum-left">
+        <svg class="ico blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.6-1.4 4.4-1.4 5 0"/><line x1="14" y1="10" x2="18" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
+        <span class="t">支援卡設定</span>
+        <span class="pill" id="cards-summary-badge">可搜尋選卡（SSR 256 張＋SR 90 張）</span>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="cards-body">
+      <div id="cards-container"></div>
+    </div>
+  </details>
 
-      <div class="p-4 sm:p-5 space-y-3 bg-white">
-        <div class="space-y-2.5" id="cards-container">
-          <!-- 卡片列由 JS 生成 -->
-        </div>
-      </div>
-    </details>
+  <section class="uma-card" aria-label="當前回合狀態加成">
+    <div class="sec-head">
+      <h2>
+        <svg class="ico blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="#fff"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#fff"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2" fill="#fff"/></svg>
+        當前回合狀態加成
+      </h2>
+      <span class="extra-badge">全域額外加成: <b id="total-extra-badge">+0</b></span>
+    </div>
 
-    <!-- 2. 狀態與設施加成區 -->
-    <section class="uma-card p-5 space-y-5">
-      <div class="flex items-center justify-between border-b pb-3 border-slate-100">
-        <h2 class="text-base font-bold flex items-center gap-2 text-slate-800">
-          <i class="fa-solid fa-sliders text-blue-500"></i> 當前回合狀態加成
-        </h2>
-        <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-mono">
-          全域額外加成: <span id="total-extra-badge" class="font-bold text-blue-600">+0</span>
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- 友人外出事件 -->
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-semibold text-slate-700">
-              <i class="fa-solid fa-car-side mr-1 text-emerald-500"></i> 上回合外出事件
-            </label>
-            <span class="text-[10px] text-slate-400"></span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
-            <button type="button" class="outing-btn py-2 px-2 rounded-lg font-medium border text-center transition-all bg-white border-blue-500 text-blue-600 shadow-sm" data-val="0">
-              無外出<br><span class="text-[10px] text-slate-400">+0</span>
-            </button>
-            <button type="button" class="outing-btn py-2 px-2 rounded-lg font-medium border text-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-100" data-val="20">
-              第 1/2/4 次<br><span class="text-[10px] font-bold text-blue-500">+20</span>
-            </button>
-            <button type="button" class="outing-btn py-2 px-2 rounded-lg font-medium border text-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-100" data-val="30">
-              第 3 次<br><span class="text-[10px] font-bold text-amber-500">+30</span>
-            </button>
-            <button type="button" class="outing-btn py-2 px-2 rounded-lg font-medium border text-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-100" data-val="120">
-              第 5 次<br><span class="text-[10px] font-bold text-rose-500">+120</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 訓練踩中友人 & 島訓（互斥鎖定控制） -->
-        <div id="training-bonus-box" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 flex flex-col justify-between transition-opacity duration-200">
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-semibold text-slate-700">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1 text-purple-500"></i> 上回合訓練狀態
-            </label>
-            <span id="training-disabled-hint" class="text-[10px] text-amber-600 hidden font-medium">外出中，無法觸發</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label id="label-friend-hit" class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-all select-none">
-              <input type="checkbox" id="check-friend-hit" class="rounded text-blue-600 focus:ring-0 w-4 h-4">
-              <div>
-                <div class="font-bold text-slate-700">觸發友人</div>
-                <div class="text-[11px] text-blue-600 font-semibold">+20 得意率</div>
-              </div>
-            </label>
-
-            <label id="label-island" class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-all select-none">
-              <input type="checkbox" id="check-island" class="rounded text-blue-600 focus:ring-0 w-4 h-4">
-              <div>
-                <div class="font-bold text-slate-700">上回合為島訓</div>
-                <div class="text-[11px] text-indigo-600 font-semibold">+60 得意率</div>
-              </div>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- 設施等級輸入 -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold text-slate-600">
-            <i class="fa-solid fa-dumbbell mr-1 text-amber-500"></i> 設施等級加成 (Lv3: +20 / Lv4: +50 / Lv5: +80)
+    <div class="grid2">
+      <div class="subbox">
+        <div class="subbox-head">
+          <span class="lbl">
+            <svg class="ico" style="color:#10b981" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16 6.5 9.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v3h-2.5"/><path d="M3 19h2.5"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/><path d="M9.1 19h5.8"/></svg>
+            上回合外出事件
           </span>
         </div>
-        <div class="grid grid-cols-5 gap-2 text-xs text-center font-medium">
-          <div class="p-2 rounded-xl bg-blue-50/70 border border-blue-200">
-            <span class="block text-blue-700 font-bold mb-1">速度</span>
-            <select id="fac-speed" class="w-full rounded border-slate-300 bg-white py-1 text-center font-bold text-slate-700 shadow-sm focus:outline-none">
-              <option value="0">Lv.0 (+0)</option>
-              <option value="1">Lv.1 (+0)</option>
-              <option value="2">Lv.2 (+0)</option>
-              <option value="3">Lv.3 (+20)</option>
-              <option value="4">Lv.4 (+50)</option>
-              <option value="5">Lv.5 (+80)</option>
-            </select>
-          </div>
-          <div class="p-2 rounded-xl bg-red-50/70 border border-red-200">
-            <span class="block text-red-700 font-bold mb-1">持久力</span>
-            <select id="fac-stamina" class="w-full rounded border-slate-300 bg-white py-1 text-center font-bold text-slate-700 shadow-sm focus:outline-none">
-              <option value="0">Lv.0 (+0)</option>
-              <option value="1">Lv.1 (+0)</option>
-              <option value="2">Lv.2 (+0)</option>
-              <option value="3">Lv.3 (+20)</option>
-              <option value="4">Lv.4 (+50)</option>
-              <option value="5">Lv.5 (+80)</option>
-            </select>
-          </div>
-          <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200">
-            <span class="block text-amber-700 font-bold mb-1">力量</span>
-            <select id="fac-power" class="w-full rounded border-slate-300 bg-white py-1 text-center font-bold text-slate-700 shadow-sm focus:outline-none">
-              <option value="0">Lv.0 (+0)</option>
-              <option value="1">Lv.1 (+0)</option>
-              <option value="2">Lv.2 (+0)</option>
-              <option value="3">Lv.3 (+20)</option>
-              <option value="4">Lv.4 (+50)</option>
-              <option value="5">Lv.5 (+80)</option>
-            </select>
-          </div>
-          <div class="p-2 rounded-xl bg-pink-50/70 border border-pink-200">
-            <span class="block text-pink-700 font-bold mb-1">根性</span>
-            <select id="fac-guts" class="w-full rounded border-slate-300 bg-white py-1 text-center font-bold text-slate-700 shadow-sm focus:outline-none">
-              <option value="0">Lv.0 (+0)</option>
-              <option value="1">Lv.1 (+0)</option>
-              <option value="2">Lv.2 (+0)</option>
-              <option value="3">Lv.3 (+20)</option>
-              <option value="4">Lv.4 (+50)</option>
-              <option value="5">Lv.5 (+80)</option>
-            </select>
-          </div>
-          <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200">
-            <span class="block text-emerald-700 font-bold mb-1">智力</span>
-            <select id="fac-wisdom" class="w-full rounded border-slate-300 bg-white py-1 text-center font-bold text-slate-700 shadow-sm focus:outline-none">
-              <option value="0">Lv.0 (+0)</option>
-              <option value="1">Lv.1 (+0)</option>
-              <option value="2">Lv.2 (+0)</option>
-              <option value="3">Lv.3 (+20)</option>
-              <option value="4">Lv.4 (+50)</option>
-              <option value="5">Lv.5 (+80)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 結果展示（期望值與≥3人亮彩置於精確分佈上方） -->
-    <section class="uma-card p-5 space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <!-- 亮彩期望值 -->
-        <div class="p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 border border-blue-200/80 rounded-2xl flex items-center justify-between">
-          <div>
-            <div class="text-xs font-semibold text-blue-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-chart-line"></i> 當前亮彩期望值
-            </div>
-            <div class="text-2xl sm:text-3xl font-black text-blue-900 mt-1" id="stat-ev">0.00 人</div>
-            <div class="text-[11px] text-blue-600/80 mt-0.5">平均出現在得意訓練之卡片數量</div>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-white/80 shadow-sm flex items-center justify-center text-blue-600 text-xl font-bold">
-            μ
-          </div>
-        </div>
-
-        <!-- 至少 3 人同時亮彩 -->
-        <div class="p-4 bg-gradient-to-br from-purple-50 to-indigo-100/50 border border-purple-200/80 rounded-2xl flex items-center justify-between">
-          <div>
-            <div class="text-xs font-semibold text-purple-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-fire text-amber-500"></i> 至少 3 人同時亮彩 (≥3)
-            </div>
-            <div class="text-2xl sm:text-3xl font-black text-purple-900 mt-1" id="stat-ge3">0.00%</div>
-            <div class="text-[11px] text-purple-600/80 mt-0.5">大爆發回合發生機率</div>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-white/80 shadow-sm flex items-center justify-center text-purple-600 text-xl font-bold">
-            ≥3
-          </div>
+        <div class="outing-grid" role="group" aria-label="上回合外出事件">
+          <button type="button" class="outing-btn active" data-val="0" aria-pressed="true">無外出<br><span class="v v0">+0</span></button>
+          <button type="button" class="outing-btn" data-val="20" aria-pressed="false">第 1/2/4 次<br><span class="v v20">+20</span></button>
+          <button type="button" class="outing-btn" data-val="30" aria-pressed="false">第 3 次<br><span class="v v30">+30</span></button>
+          <button type="button" class="outing-btn" data-val="120" aria-pressed="false">第 5 次<br><span class="v v120">+120</span></button>
         </div>
       </div>
 
-      <!-- 精確分佈 0~5 人 -->
-      <div class="pt-2">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 mb-3">
-          <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-chart-simple text-slate-500"></i> 同時亮彩人數精確分佈 (0 ~ 5 人)
-          </h3>
-          <span class="text-[10px] sm:text-[11px] text-slate-400 font-mono">
-            P = (100 + 得意率) / (550 + 得意率)
+      <div class="subbox" id="training-bonus-box">
+        <div class="subbox-head">
+          <span class="lbl">
+            <svg class="ico" style="color:#a855f7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4 5 5L8 21H3v-5L15 4Z"/><path d="m13 6 5 5"/><path d="M19 2v2M21 4h-2M5 2v2M3 4h2"/></svg>
+            上回合訓練狀態
           </span>
+          <span id="training-disabled-hint" class="hint" hidden>外出中，無法觸發</span>
         </div>
-
-        <div class="space-y-2.5" id="prob-bars">
-          <!-- 0~5 人條狀列 -->
+        <div class="train-grid">
+          <label id="label-friend-hit" class="train-label">
+            <input type="checkbox" id="check-friend-hit">
+            <span><span class="tt">觸發友人</span><br><span class="tv blue-t">+20 得意率</span></span>
+          </label>
+          <label id="label-island" class="train-label">
+            <input type="checkbox" id="check-island">
+            <span><span class="tt">上回合為島訓</span><br><span class="tv indigo-t">+60 得意率</span></span>
+          </label>
         </div>
       </div>
-    </section>
+    </div>
 
+    <div class="fac-wrap">
+      <div class="fac-title">
+        <svg class="ico" style="color:#f59e0b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+        設施等級加成 (Lv3: +20 / Lv4: +50 / Lv5: +80)
+      </div>
+      <div class="fac-grid" id="fac-grid"></div>
+    </div>
+  </section>
+
+  <section class="uma-card" aria-label="計算結果">
+    <div class="stats">
+      <div class="stat ev">
+        <div>
+          <div class="st">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 14 21 5"/><polyline points="15 5 21 5 21 11"/></svg>
+            當前亮彩期望值
+          </div>
+          <div class="sv" id="stat-ev">0.00 人</div>
+          <div class="sd">平均出現在得意訓練之卡片數量</div>
+        </div>
+        <div class="sicon" aria-hidden="true">μ</div>
+      </div>
+      <div class="stat ge3">
+        <div>
+          <div class="st">
+            <svg class="ico" style="color:#f59e0b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3-2 4.5-2 7a2.5 2.5 0 0 0 5 0c0-1-.5-1.8-1-2.7C15.6 7.6 17 9.6 17 12a5 5 0 0 1-10 0c0-4 4-6 5-10Z"/></svg>
+            至少 3 人同時亮彩 (≥3)
+          </div>
+          <div class="sv" id="stat-ge3">0.00%</div>
+          <div class="sd">大爆發回合發生機率</div>
+        </div>
+        <div class="sicon" aria-hidden="true">≥3</div>
+      </div>
+    </div>
+
+    <div class="dist">
+      <div class="dist-head">
+        <h3>
+          <svg class="ico" style="color:#64748b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg>
+          同時亮彩人數精確分佈 (0 ~ 5 人)
+        </h3>
+        <span class="formula-note">P = (100 + 得意率) / (550 + 得意率)</span>
+      </div>
+      <div id="prob-bars"></div>
+    </div>
+  </section>
+
+</div>
+
+
+<div class="cp-backdrop" id="cp-backdrop" hidden>
+  <div class="cp-sheet" role="dialog" aria-modal="true" aria-label="選擇支援卡">
+    <div class="cp-head">
+      <h2>選擇支援卡</h2>
+      <button type="button" class="cp-close" id="cp-close" aria-label="關閉">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="cp-tools">
+      <input type="search" class="cp-search" id="cp-search" placeholder="搜尋角色名 / 卡名 / 英文名…" aria-label="搜尋角色名、卡名或英文名" autocomplete="off">
+      <div class="cp-tabs" id="cp-tabs" role="tablist" aria-label="支援卡屬性">
+        <button type="button" class="cp-tab active" data-type="speed" role="tab" aria-selected="true">速度</button>
+        <button type="button" class="cp-tab" data-type="stamina" role="tab" aria-selected="false">耐力</button>
+        <button type="button" class="cp-tab" data-type="power" role="tab" aria-selected="false">力量</button>
+        <button type="button" class="cp-tab" data-type="guts" role="tab" aria-selected="false">根性</button>
+        <button type="button" class="cp-tab" data-type="wisdom" role="tab" aria-selected="false">智力</button>
+      </div>
+      <div class="cp-rarity-row">
+        <span class="cp-rarity-label" id="cp-rarity-label">稀有度</span>
+        <div class="cp-rarity" id="cp-rarity" role="group" aria-labelledby="cp-rarity-label">
+          <button type="button" class="cp-rarity-btn active" data-rarity="all" aria-pressed="true">全部</button>
+          <button type="button" class="cp-rarity-btn" data-rarity="SSR" aria-pressed="false">SSR</button>
+          <button type="button" class="cp-rarity-btn" data-rarity="SR" aria-pressed="false">SR</button>
+        </div>
+      </div>
+    </div>
+    <div class="cp-grid" id="cp-grid"></div>
+    <div class="cp-foot">
+      <span class="cp-count" id="cp-count">79 張卡</span>
+      <button type="button" class="cp-cancel" id="cp-cancel">取消</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    const state = {
-      outingBonus: 0,
-      friendHitBonus: false,
-      islandBonus: false,
-      facilities: {
-        speed: 0,
-        stamina: 0,
-        power: 0,
-        guts: 0,
-        wisdom: 0
-      },
-      cards: [
-        { type: 'speed', base: 65, withFriend: false },
-        { type: 'speed', base: 65, withFriend: false },
-        { type: 'power', base: 65, withFriend: false },
-        { type: 'wisdom', base: 65, withFriend: false },
-        { type: 'wisdom', base: 65, withFriend: false }
-      ]
-    };
+<script>
+var TYPES = [
+  {key:'speed',   label:'速度'},
+  {key:'stamina', label:'持久力'},
+  {key:'power',   label:'力量'},
+  {key:'guts',    label:'根性'},
+  {key:'wisdom',  label:'智力'}
+];
 
-    function getFacilityBonus(lv) {
-      if (lv >= 5) return 80;
-      if (lv === 4) return 50;
-      if (lv === 3) return 20;
-      return 0;
-    }
+// 日版全部速度 SSR（74 張，2026-12-17 抓取）：rates = 0~4 凸擅長率，uniq = 固有效果另外加的得意率
+var SPEED_CARDS = [
+  {id:30002,name:"無聲鈴鹿",title:"[朝向輝煌景色的前方]",ja:"サイレンススズカ[輝く景色の、その先に]",en:"Silence Suzuka",rates:[50,53,57,61,65],uniq:0,release:"2021-02-24"},
+  {id:30003,name:"東海帝皇",title:"[夢想就是要大聲說出來！]",ja:"トウカイテイオー[夢は掲げるものなのだっ！]",en:"Tokai Teio",rates:[20,25,30,35,35],uniq:0,release:"2021-02-24"},
+  {id:30014,name:"黃金城市",title:"[Run(my)way]",ja:"ゴールドシチー[Run(my)way]",en:"Gold City",rates:[0,0,0,0,0],uniq:0,release:"2021-02-24"},
+  {id:30015,name:"櫻花驀進王",title:"[好快！好吃！好快！]",ja:"サクラバクシンオー[はやい！うまい！はやい！]",en:"Sakura Bakushin O",rates:[35,40,45,50,50],uniq:0,release:"2021-02-24"},
+  {id:30018,name:"西野花",title:"[雖然還只是個小小花苞]",ja:"ニシノフラワー[まだ小さな蕾でも]",en:"Nishino Flower",rates:[0,0,0,0,0],uniq:0,release:"2021-02-24"},
+  {id:30020,name:"微光飛駒",title:"[必殺！雙胡蘿蔔拳！]",ja:"ビコーペガサス[必殺！Wキャロットパンチ！]",en:"Biko Pegasus",rates:[20,25,30,35,35],uniq:20,release:"2021-02-24"},
+  {id:30025,name:"特別週",title:"[夕陽是嚮往的顏色]",ja:"スペシャルウィーク[夕焼けはあこがれの色]",en:"Special Week",rates:[0,0,0,15,30],uniq:0,release:"2021-03-02"},
+  {id:30026,name:"雙渦輪",title:"[渦輪引擎全開宣言！]",ja:"ツインターボ[ターボエンジン全開宣言！]",en:"Twin Turbo",rates:[20,25,30,35,35],uniq:0,release:"2021-03-09"},
+  {id:30028,name:"北部玄駒",title:"[被逼近的熱情推著]",ja:"キタサンブラック[迫る熱に押されて]",en:"Kitasan Black",rates:[0,0,0,40,80],uniq:20,release:"2021-03-30"},
+  {id:30039,name:"川上公主",title:"[身為新娘！！]",ja:"カワカミプリンセス[花嫁たるもの！！]",en:"Kawakami Princess",rates:[20,25,30,35,35],uniq:0,release:"2021-05-28"},
+  {id:30044,name:"成田白仁",title:"[Two Pieces]",ja:"ナリタブライアン[Two Pieces]",en:"Narita Brian",rates:[20,25,30,35,35],uniq:0,release:"2021-07-20"},
+  {id:30045,name:"東商變革",title:"[冰冰涼涼由我獨占？]",ja:"スイープトウショウ[ツメたいヒトリジメ？]",en:"Sweep Tosho",rates:[50,53,57,61,65],uniq:0,release:"2021-07-29"},
+  {id:30053,name:"大樹快車",title:"[Hands up, crook!]",ja:"タイキシャトル[Hands up, crook!]",en:"Taiki Shuttle",rates:[35,40,45,50,50],uniq:0,release:"2022-06-20"},
+  {id:30057,name:"黃金船",title:"[UMA王傳說．登峰造極]",ja:"ゴールドシップ[ウマ王伝説・最強になった件]",en:"Gold Ship",rates:[0,0,0,0,0],uniq:0,release:"2021-06-29"},
+  {id:30065,name:"荒漠英雄",title:"[天授魔力的英雄]",ja:"ゼンノロブロイ[魔力授かりし英雄]",en:"Zenno Rob Roy",rates:[35,40,45,50,50],uniq:0,release:"2021-09-29"},
+  {id:30072,name:"重砲",title:"[陣形：PARTY]",ja:"マヤノトップガン[フォーメーション：PARTY]",en:"Mayano Top Gun",rates:[0,0,0,40,80],uniq:0,release:"2021-11-29"},
+  {id:30076,name:"無聲鈴鹿",title:"[尋覓不曾見過的景色]",ja:"サイレンススズカ[まだ見ぬ景色を求めて]",en:"Silence Suzuka",rates:[35,40,45,50,50],uniq:0,release:"2021-12-22"},
+  {id:30078,name:"待兼福來",title:"[相逢就是福♪]",ja:"マチカネフクキタル[袖振り合えば福となる♪]",en:"Matikanefukukitaru",rates:[0,0,0,0,0],uniq:0,release:"2021-12-31"},
+  {id:30084,name:"島川喬登",title:"[In my way]",ja:"トーセンジョーダン[In my way]",en:"Tosen Jordan",rates:[35,40,45,50,50],uniq:0,release:"2022-01-28"},
+  {id:30086,name:"成田路",title:"[桃色的背影照]",ja:"ナリタトップロード[桃色のバックショット]",en:"Narita Top Road",rates:[20,25,30,35,35],uniq:0,release:"2022-02-24"},
+  {id:30092,name:"空中神宮",title:"[mag!c number]",ja:"エアシャカール[mag!c number]",en:"Air Shakur",rates:[35,40,45,50,50],uniq:0,release:"2022-03-29"},
+  {id:30095,name:"採珠",title:"[這個聲援改變了世界]",ja:"シーキングザパール[そのエールは世界を変えた]",en:"Seeking the Pearl",rates:[50,53,57,61,65],uniq:0,release:"2022-04-28"},
+  {id:30101,name:"愛麗速子",title:"[Q≠0]",ja:"アグネスタキオン[Q≠0]",en:"Agnes Tachyon",rates:[50,57,65,72,80],uniq:0,release:"2022-08-24"},
+  {id:30107,name:"丸善斯基",title:"[感傷警報♪]",ja:"マルゼンスキー[おセンチ注意報♪]",en:"Maruzensky",rates:[20,25,30,35,35],uniq:0,release:"2022-07-29"},
+  {id:30116,name:"大德太陽",title:"[陽光的小天使♪]",ja:"ダイタクヘリオス[お日さま天使ちゃん♪]",en:"Daitaku Helios",rates:[35,40,45,50,50],uniq:0,release:"2022-09-29"},
+  {id:30119,name:"目白阿爾丹",title:"[隨夜風飛舞的祈願之花]",ja:"メジロアルダン[夜風に舞うは祈りの花]",en:"Mejiro Ardan",rates:[20,25,30,35,35],uniq:0,release:"2022-10-28"},
+  {id:30121,name:"美浦波旁",title:"[U & Me]",ja:"ミホノブルボン[U & Me]",en:"Mihono Bourbon",rates:[20,25,30,35,35],uniq:0,release:"2022-08-24"},
+  {id:30122,name:"榮進閃耀",title:"[Danke schön]",ja:"エイシンフラッシュ[Danke schön]",en:"Eishin Flash",rates:[50,53,57,61,65],uniq:0,release:"2022-11-17"},
+  {id:30131,name:"美麗週日",title:"[美麗☆巧克力SHOW]",ja:"マーベラスサンデー[マーベラス☆ショコラSHOW]",en:"Marvelous Sunday",rates:[50,53,57,61,65],uniq:0,release:"2023-01-30"},
+  {id:30135,name:"葛城榮主",title:"[高舉熾熱燃燒的光芒吧]",ja:"カツラギエース[掲げよ、燃え盛る灯を]",en:"Katsuragi Ace",rates:[20,25,30,35,35],uniq:0,release:"2023-02-24"},
+  {id:30140,name:"東海帝皇",title:"[比翼的華爾滋]",ja:"トウカイテイオー[比翼のワルツ]",en:"Tokai Teio",rates:[20,25,30,35,35],uniq:0,release:"2023-03-29"},
+  {id:30147,name:"叢林口袋",title:"[The frontier]",ja:"ジャングルポケット[The frontier]",en:"Jungle Pocket",rates:[50,53,57,61,65],uniq:0,release:"2023-05-19"},
+  {id:30154,name:"目白善信",title:"[宛如海鷗]",ja:"メジロパーマー[カモメのように]",en:"Mejiro Palmer",rates:[50,57,65,72,80],uniq:0,release:"2023-06-29"},
+  {id:30159,name:"氣槽",title:"[Seaside Bloom]",ja:"エアグルーヴ[Seaside Bloom]",en:"Air Groove",rates:[20,25,30,35,35],uniq:0,release:"2023-07-31"},
+  {id:30161,name:"神鷹",title:"[野心翱翔]",ja:"エルコンドルパサー[大望は飛んでいく]",en:"El Condor Pasa",rates:[50,53,57,61,65],uniq:0,release:"2023-08-24"},
+  {id:30167,name:"美妙姿勢",title:"[Hello my clover]",ja:"ファインモーション[Hello my clover]",en:"Fine Motion",rates:[20,25,30,35,35],uniq:0,release:"2023-09-29"},
+  {id:30168,name:"黃金船",title:"[乘風破浪逐夢航行]",ja:"ゴールドシップ[波をかきわけ夢がゆく]",en:"Gold Ship",rates:[50,53,57,61,65],uniq:0,release:"2023-10-19"},
+  {id:30174,name:"目白多伯",title:"[聖誕夜，為了有所改變]",ja:"メジロドーベル[聖夜、変わるために]",en:"Mejiro Dober",rates:[50,53,57,61,65],uniq:0,release:"2023-11-30"},
+  {id:30178,name:"大鳴大放",title:"[血脈的胎動]",ja:"ドゥラメンテ[血脈の胎動]",en:"Duramente",rates:[0,0,0,60,120],uniq:0,release:"2023-12-28"},
+  {id:30184,name:"櫻花驀進王",title:"[感謝感謝！櫻花紛飛！！]",ja:"サクラバクシンオー[感謝感謝！サクラ吹雪！！]",en:"Sakura Bakushin O",rates:[50,53,57,61,65],uniq:0,release:"2024-01-31"},
+  {id:30186,name:"貴婦人",title:"[Balliamo?]",ja:"ジェンティルドンナ[Balliamo?]",en:"Gentildonna",rates:[20,25,30,35,35],uniq:0,release:"2024-02-24"},
+  {id:30192,name:"比布魯斯",title:"[不輕易展露的行禮]",ja:"ヴィブロス[とっておきのレヴェランス]",en:"Vivlos",rates:[20,25,30,35,35],uniq:0,release:"2024-04-09"},
+  {id:30196,name:"山人西風",title:"[吹散積雪的風]",ja:"ヤマニンゼファー[浚いの風]",en:"Yamanin Zephyr",rates:[50,57,65,72,80],uniq:0,release:"2024-03-29"},
+  {id:30205,name:"極峰",title:"[蔚藍的加冕儀式]",ja:"ヴィルシーナ[紺碧の戴冠式]",en:"Verxina",rates:[35,40,45,50,50],uniq:0,release:"2024-05-30"},
+  {id:30206,name:"比布魯斯",title:"[水仙百合之夢]",ja:"ヴィブロス[アルストロメリアの夢]",en:"Vivlos",rates:[60,70,80,90,100],uniq:0,release:"2024-05-30"},
+  {id:30210,name:"醒目飛鷹",title:"[波浪間自然的身影]",ja:"スマートファルコン[波間のオフショット]",en:"Smart Falcon",rates:[50,57,65,72,80],uniq:0,release:"2024-07-29"},
+  {id:30213,name:"東海帝皇",title:"[開賽☆喧鬧GP！]",ja:"トウカイテイオー[開催☆ハチャメチャGP！]",en:"Tokai Teio",rates:[20,25,30,35,35],uniq:0,release:"2024-08-24"},
+  {id:30215,name:"愛如往昔",title:"[Devilish Whispers]",ja:"スティルインラブ[Devilish Whispers]",en:"Still in Love",rates:[60,70,80,90,100],uniq:0,release:"2024-08-24"},
+  {id:30224,name:"成田白仁",title:"[靠弦彈奏之怒吼]",ja:"ナリタブライアン[咆哮のアポヤンド]",en:"Narita Brian",rates:[50,57,65,72,80],uniq:0,release:"2024-09-30"},
+  {id:30230,name:"名將怒濤",title:"[不屈的長嚎]",ja:"メイショウドトウ[不屈の遠吠え]",en:"Meisho Doto",rates:[50,57,65,72,80],uniq:0,release:"2024-11-28"},
+  {id:30235,name:"丸善斯基",title:"[抬頭仰望飛花綻笑]",ja:"マルゼンスキー[ふりさけみれば天花のわらう]",en:"Maruzensky",rates:[35,40,45,50,50],uniq:0,release:"2024-12-27"},
+  {id:30236,name:"採珠",title:"[展翅高飛的維納斯]",ja:"シーキングザパール[飛び立つヴィーナス]",en:"Seeking the Pearl",rates:[50,57,65,72,80],uniq:0,release:"2025-01-10"},
+  {id:30242,name:"杏目",title:"[改變世界的眼神]",ja:"アーモンドアイ[世界を変える眼差し]",en:"Almond Eye",rates:[75,86,97,108,120],uniq:0,release:"2025-02-24"},
+  {id:30246,name:"夢之旅",title:"[如夢似幻的誘惑]",ja:"ドリームジャーニー[誘うは夢心地]",en:"Dream Journey",rates:[50,57,65,72,80],uniq:0,release:"2025-03-31"},
+  {id:30247,name:"克莉斯耶絲象徵",title:"[Operation: Escort]",ja:"シンボリクリスエス[Operation: Escort]",en:"Symboli Kris S",rates:[35,40,45,50,50],uniq:0,release:"2025-03-31"},
+  {id:30253,name:"萊茵實力",title:"[Unveiled Dream]",ja:"ラインクラフト[Unveiled Dream]",en:"Rhein Kraft",rates:[50,57,65,72,80],uniq:0,release:"2025-05-30"},
+  {id:30259,name:"房一潘朵拉",title:"[絕對☆天才傳說]",ja:"フサイチパンドラ[ゼッタイ☆天才伝説]",en:"Fusaichi Pandora",rates:[50,53,57,61,65],uniq:0,release:"2025-07-22"},
+  {id:30260,name:"目白麥昆",title:"[灰色調PARTY☆]",ja:"メジロマックイーン[グレイッシュPARTY☆]",en:"Mejiro McQueen",rates:[20,25,30,35,35],uniq:0,release:"2025-04-30"},
+  {id:30265,name:"愛慕律動",title:"[冰晶的靜域]",ja:"アドマイヤグルーヴ[氷結晶の静域]",en:"Admire Groove",rates:[60,70,80,90,100],uniq:0,release:"2025-08-24"},
+  {id:30267,name:"浮岩光王",title:"[浮岩光王是隻貓]",ja:"カルストンライトオ[カルストンライトオ、猫です]",en:"Calstone Light O",rates:[80,80,80,80,80],uniq:0,release:"2025-08-29"},
+  {id:30269,name:"緞通烈焰",title:"[因為今天非常開心，]",ja:"ダンツフレーム[今日が楽しかったから、]",en:"Dantsu Flame",rates:[20,25,30,35,35],uniq:0,release:"2025-08-29"},
+  {id:30272,name:"榮進閃耀",title:"[Zirkus der Träume]",ja:"エイシンフラッシュ[Zirkus der Träume]",en:"Eishin Flash",rates:[50,57,65,72,80],uniq:0,release:"2025-09-29"},
+  {id:30275,name:"東海帝皇",title:"[天才的ユートピア]",ja:"トウカイテイオー[天才的ユートピア]",en:"Tokai Teio",rates:[60,70,80,90,100],uniq:0,release:"2025-10-29"},
+  {id:30282,name:"氣槽",title:"[心覚えし、京の華]",ja:"エアグルーヴ[心覚えし、京の華]",en:"Air Groove",rates:[75,86,97,108,120],uniq:0,release:"2025-12-26"},
+  {id:30286,name:"待兼福來",title:"[吉兆招福チョコ来たる]",ja:"マチカネフクキタル[吉兆招福チョコ来たる]",en:"Matikanefukukitaru",rates:[80,80,80,80,80],uniq:0,release:"2026-01-30"},
+  {id:30291,name:"ヴィクトワールピサ",title:"[Let's Go Together!]",ja:"ヴィクトワールピサ[Let's Go Together!]",en:"Victoire Pisa",rates:[50,53,57,61,65],uniq:0,release:"2026-02-24"},
+  {id:30292,name:"洛林進行曲",title:"[響け、二人の凱歌]",ja:"マルシュロレーヌ[響け、二人の凱歌]",en:"Marche Lorraine",rates:[50,57,65,72,80],uniq:0,release:"2026-03-11"},
+  {id:30298,name:"踢踏城市",title:"[刀光散らしてClash！]",ja:"タップダンスシチー[刀光散らしてClash！]",en:"Tap Dance City",rates:[42,48,54,60,120],uniq:0,release:"2026-04-30"},
+  {id:30302,name:"里見光鑽",title:"[永久の誓い、永久の輝き]",ja:"サトノダイヤモンド[永久の誓い、永久の輝き]",en:"Satono Diamond",rates:[60,70,80,90,100],uniq:0,release:"2026-05-29"},
+  {id:30311,name:"エフフォーリア",title:"[As if Guided]",ja:"エフフォーリア[As if Guided]",en:"Efforia",rates:[10,10,10,60,120],uniq:0,release:"2026-08-24"},
+  {id:30312,name:"千明代表",title:"[時に交わる海と空]",ja:"ミスターシービー[時に交わる海と空]",en:"Mr. C.B.",rates:[10,10,10,60,120],uniq:0,release:"2026-08-24"},
+  {id:30317,name:"待兼唐懷瑟",title:"[行き先はあたたかな場所]",ja:"マチカネタンホイザ[行き先はあたたかな場所]",en:"Matikanetannhauser",rates:[10,10,10,60,120],uniq:0,release:"2026-09-11"},
+  {id:30326,name:"空中神宮",title:"[silent_night.log]",ja:"エアシャカール[silent_night.log]",en:"Air Shakur",rates:[10,10,10,60,120],uniq:0,release:"2026-11-30"},
+  {id:30327,name:"信念",title:"[あたたかな影を並べて]",ja:"ビリーヴ[あたたかな影を並べて]",en:"Believe",rates:[35,40,45,50,50],uniq:0,release:"2026-11-30"}
+];
 
-    function initCardsUI() {
-      const container = document.getElementById('cards-container');
-      container.innerHTML = '';
+// 日版其他屬性 SSR＋全部 SR＋友人/團體卡（350 張，2026-12-17 自 GameTora 抓取）：
+// rates = 0~4 凸擅長率（SSR Lv30/35/40/45/50、SR Lv25/30/35/40/45），uniq = 固有效果另外加的得意率
+var EXTRA_CARDS = [
+  {"id":20001,"type":"wisdom","rarity":"SR","name":"富士奇石","title":"[哎呀呀，終於回來了]","ja":"フジキセキ[やれやれ、お帰り]","en":"Fuji Kiseki","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20002,"type":"wisdom","rarity":"SR","name":"大和赤驥","title":"[努力不會背叛自己的！]","ja":"ダイワスカーレット[努力は裏切らない！]","en":"Daiwa Scarlet","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20003,"type":"power","rarity":"SR","name":"菱亞馬遜","title":"[登上巔峰！]","ja":"ヒシアマゾン[テッペンに立て！]","en":"Hishi Amazon","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20004,"type":"guts","rarity":"SR","name":"氣槽","title":"[副會長的一喝]","ja":"エアグルーヴ[副会長の一刺し]","en":"Air Groove","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20005,"type":"power","rarity":"SR","name":"愛麗數碼","title":"[數碼充電中+]","ja":"アグネスデジタル[デジタル充電中+]","en":"Agnes Digital","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20006,"type":"power","rarity":"SR","name":"琵琶晨光","title":"[驗證，開始]","ja":"ビワハヤヒデ[検証、開始]","en":"Biwa Hayahide","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20007,"type":"stamina","rarity":"SR","name":"重砲","title":"[可愛＋可愛等於～？]","ja":"マヤノトップガン[カワイイ＋カワイイは～？]","en":"Mayano Top Gun","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20008,"type":"stamina","rarity":"SR","name":"曼哈頓咖啡","title":"[雨的獨奏，我的獨創]","ja":"マンハッタンカフェ[雨の独奏、私の独創]","en":"Manhattan Cafe","rates":[35,38,42,46,50],"uniq":20,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20009,"type":"power","rarity":"SR","name":"美浦波旁","title":"[充分鍛鍊的臀腿]","ja":"ミホノブルボン[鍛えぬくトモ]","en":"Mihono Bourbon","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20010,"type":"power","rarity":"SR","name":"目白雷恩","title":"[努力鍛鍊！回應聲援！]","ja":"メジロライアン[鍛えて、応えて！]","en":"Mejiro Ryan","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20011,"type":"guts","rarity":"SR","name":"雪之美人","title":"[都市女孩入門♯]","ja":"ユキノビジン[シチーガール入門♯]","en":"Yukino Bijin","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20012,"type":"wisdom","rarity":"SR","name":"愛麗速子","title":"[關於活體A的實驗性研究]","ja":"アグネスタキオン[生体Aに関する実験的研究]","en":"Agnes Tachyon","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20013,"type":"speed","rarity":"SR","name":"榮進閃耀","title":"[0500準時起床]","ja":"エイシンフラッシュ[0500・定刻通り]","en":"Eishin Flash","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20014,"type":"speed","rarity":"SR","name":"成田大進","title":"[波動的情緒]","ja":"ナリタタイシン[波立つキモチ]","en":"Narita Taishin","rates":[0,0,0,0,0],"uniq":20,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20015,"type":"wisdom","rarity":"SR","name":"美麗週日","title":"[美麗☆大作戰]","ja":"マーベラスサンデー[マーベラス☆大作戦]","en":"Marvelous Sunday","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20016,"type":"wisdom","rarity":"SR","name":"待兼福來","title":"[運勢的走向]","ja":"マチカネフクキタル[運の行方]","en":"Matikanefukukitaru","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20017,"type":"guts","rarity":"SR","name":"名將怒濤","title":"[與幸福背靠背]","ja":"メイショウドトウ[幸せと背中合わせ]","en":"Meisho Doto","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20018,"type":"wisdom","rarity":"SR","name":"目白多伯","title":"[不在意視線]","ja":"メジロドーベル[目線は気にせず]","en":"Mejiro Dober","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20019,"type":"guts","rarity":"SR","name":"優秀素質","title":"[…就說了只不過是水滴]","ja":"ナイスネイチャ[…ただの水滴ですって]","en":"Nice Nature","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20020,"type":"speed","rarity":"SR","name":"帝王光輝","title":"[一流的計畫]","ja":"キングヘイロー[一流プランニング]","en":"King Halo","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-02-24"},
+  {"id":20021,"type":"other","rarity":"SR","name":"桐生院葵","title":"[一起朝相同的目標！]","ja":"桐生院葵[共に同じ道を！]","en":"Aoi Kiryuin","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":25,"release":"2021-02-24","kind":"friend"},
+  {"id":20022,"type":"guts","rarity":"SR","name":"玉藻十字","title":"[這就是我們的魷魚燒！]","ja":"タマモクロス[これがウチらのいか焼きや！]","en":"Tamamo Cross","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2022-01-11"},
+  {"id":20023,"type":"speed","rarity":"SR","name":"東商變革","title":"[見習魔女與漫漫長夜]","ja":"スイープトウショウ[見習い魔女と長い夜]","en":"Sweep Tosho","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-03-02"},
+  {"id":20024,"type":"power","rarity":"SR","name":"大德太陽","title":"[派對玩咖與派對之夜！]","ja":"ダイタクヘリオス[パリピ・ぱーりないと！]","en":"Daitaku Helios","rates":[35,38,42,46,50],"uniq":20,"uniqLevel":25,"release":"2021-03-09"},
+  {"id":20025,"type":"wisdom","rarity":"SR","name":"生野狄杜斯","title":"[熱身運動不可以偷懶]","ja":"イクノディクタス[準備運動は怠るべからず]","en":"Ikuno Dictus","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":25,"release":"2021-03-18"},
+  {"id":20026,"type":"wisdom","rarity":"SR","name":"優秀素質","title":"[天真天真天真無邪]","ja":"ナイスネイチャ[むじゃむじゃむじゃき]","en":"Nice Nature","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":35,"release":"2021-03-30"},
+  {"id":20027,"type":"power","rarity":"SR","name":"西野花","title":"[將雛菊獻給妳]","ja":"ニシノフラワー[あなたにささげる]","en":"Nishino Flower","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-04-15"},
+  {"id":20028,"type":"stamina","rarity":"SR","name":"荒漠英雄","title":"[我推薦這幾本書！]","ja":"ゼンノロブロイ[おすすめ本、あります！]","en":"Zenno Rob Roy","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-04-26"},
+  {"id":20029,"type":"guts","rarity":"SR","name":"採珠","title":"[世界的珍珠，其名為]","ja":"シーキングザパール[世界の真珠、その名は]","en":"Seeking the Pearl","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-05-17"},
+  {"id":20030,"type":"wisdom","rarity":"SR","name":"艾尼風神","title":"[給努力的你！]","ja":"アイネスフウジン[頑張るキミに！]","en":"Ines Fujin","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2022-02-08"},
+  {"id":20031,"type":"speed","rarity":"SR","name":"新光風","title":"[///WARNING GATE///]","ja":"シンコウウインディ[///WARNING GATE///]","en":"Shinko Windy","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-06-21"},
+  {"id":20032,"type":"power","rarity":"SR","name":"稻荷一","title":"[滿身泥濘仍微笑向前]","ja":"イナリワン[泥濘一笑、真っつぐに]","en":"Inari One","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-12-14"},
+  {"id":20033,"type":"speed","rarity":"SR","name":"神鷹","title":"[渾身泥濘的夥伴]","ja":"エルコンドルパサー[泥まみれのコンパネーロ]","en":"El Condor Pasa","rates":[35,38,42,46,50],"uniq":20,"uniqLevel":25,"release":"2022-07-20"},
+  {"id":20034,"type":"wisdom","rarity":"SR","name":"目白阿爾丹","title":"[她心裡的暴風]","ja":"メジロアルダン[その心に吹きすさぶ]","en":"Mejiro Ardan","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-07-12"},
+  {"id":20035,"type":"stamina","rarity":"SR","name":"島川喬登","title":"[nail on Turf]","ja":"トーセンジョーダン[nail on Turf]","en":"Tosen Jordan","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2021-08-20"},
+  {"id":20036,"type":"stamina","rarity":"SR","name":"目白善信","title":"[還有救喔♪]","ja":"メジロパーマー[救いはあるよっ♪]","en":"Mejiro Palmer","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2024-08-14"},
+  {"id":20037,"type":"power","rarity":"SR","name":"美妙姿勢","title":"[GRMA拉麵♪]","ja":"ファインモーション[GRMAラーメン♪]","en":"Fine Motion","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-09-20"},
+  {"id":20038,"type":"guts","rarity":"SR","name":"天狼星象徵","title":"[不容動搖的一等星]","ja":"シリウスシンボリ[一等星は揺らがない]","en":"Sirius Symboli","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2021-10-20"},
+  {"id":20039,"type":"speed","rarity":"SR","name":"伏特加","title":"[囉嗦的監視者]","ja":"ウオッカ[うるさい監視役]","en":"Vodka","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2021-11-19"},
+  {"id":20040,"type":"stamina","rarity":"SR","name":"目白雷恩","title":"[心跳加速的緩和運動]","ja":"メジロライアン[鼓動が速まるクールダウン]","en":"Mejiro Ryan","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-02-24"},
+  {"id":20041,"type":"guts","rarity":"SR","name":"愛慕織姬","title":"[以一等星為目標]","ja":"アドマイヤベガ[一等星を目指して]","en":"Admire Vega","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-02-24"},
+  {"id":20042,"type":"power","rarity":"SR","name":"櫻花驀進王","title":"[呼喊吧！模範式問候！]","ja":"サクラバクシンオー[響け！模範的あいさつ！]","en":"Sakura Bakushin O","rates":[35,38,42,46,50],"uniq":20,"uniqLevel":25,"release":"2022-02-24"},
+  {"id":20043,"type":"power","rarity":"SR","name":"特別週","title":"[一天落幕之時]","ja":"スペシャルウィーク[1日の終わりに]","en":"Special Week","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":35,"release":"2022-02-24"},
+  {"id":20044,"type":"speed","rarity":"SR","name":"真機伶","title":"[溫暖♪心動回憶]","ja":"カレンチャン[ほっと♪きゅーとメモリー]","en":"Curren Chan","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2022-03-07"},
+  {"id":20045,"type":"guts","rarity":"SR","name":"醒目飛鷹","title":"[挑戰極限!?賽馬娘♡偶像]","ja":"スマートファルコン[ギリギリ!?UMA♡DOL]","en":"Smart Falcon","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":35,"release":"2022-04-01"},
+  {"id":20046,"type":"wisdom","rarity":"SR","name":"東商變革","title":"[淘氣魔女修行中。]","ja":"スイープトウショウ[おてんば魔女、修行中。]","en":"Sweep Tosho","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-04-11"},
+  {"id":20047,"type":"stamina","rarity":"SR","name":"東海帝皇","title":"[Step! Smile! Wink!]","ja":"トウカイテイオー[Step! Smile! Wink!]","en":"Tokai Teio","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":25,"release":"2022-05-10"},
+  {"id":20048,"type":"guts","rarity":"SR","name":"小栗帽","title":"[真的好喜歡吃飯]","ja":"オグリキャップ[好きなんだ、ご飯が]","en":"Oguri Cap","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2022-06-20"},
+  {"id":20049,"type":"wisdom","rarity":"SR","name":"黃金城市","title":"[以金色為目標]","ja":"ゴールドシチー[金色を目指して]","en":"Gold City","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-07-11"},
+  {"id":20050,"type":"wisdom","rarity":"SR","name":"青雲天空","title":"[慢慢地、隨興地]","ja":"セイウンスカイ[ゆるっと、まにまに]","en":"Seiun Sky","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2022-08-19"},
+  {"id":20051,"type":"guts","rarity":"SR","name":"喜嘉奇蹟","title":"[The 3rd MIRACLE]","ja":"ケイエスミラクル[The 3rd MIRACLE]","en":"K.S.Miracle","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2022-09-20"},
+  {"id":20052,"type":"guts","rarity":"SR","name":"鶴丸強志","title":"[「加油加油，強志！」]","ja":"ツルマルツヨシ[『フレフレ、ツヨシ！』]","en":"Tsurumaru Tsuyoshi","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-10-19"},
+  {"id":20053,"type":"power","rarity":"SR","name":"成田路","title":"[先停下來，班長！]","ja":"ナリタトップロード[ストップ、委員長！]","en":"Narita Top Road","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-11-17"},
+  {"id":20054,"type":"stamina","rarity":"SR","name":"好歌劇","title":"[偉大的攝影師]","ja":"テイエムオペラオー[偉大なるフォトグラフィーア]","en":"TM Opera O","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2022-12-20"},
+  {"id":20055,"type":"speed","rarity":"SR","name":"奧斯頓真弓","title":"[附件，要加熱嗎？]","ja":"アストンマーチャン[添付ファイル、温めますか？]","en":"Aston Machan","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-01-20"},
+  {"id":20056,"type":"speed","rarity":"SR","name":"叢林口袋","title":"[死路（不給過）]","ja":"ジャングルポケット[デッド・エンド【通せん坊】]","en":"Jungle Pocket","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-02-24"},
+  {"id":20057,"type":"guts","rarity":"SR","name":"目白多伯","title":"[柔順、飄逸]","ja":"メジロドーベル[ふわり、さらり]","en":"Mejiro Dober","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-02-24"},
+  {"id":20058,"type":"stamina","rarity":"SR","name":"魯道夫象徵","title":"[放學後，你對我笑了]","ja":"シンボリルドルフ[放課後、君が笑った]","en":"Symboli Rudolf","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2023-02-24"},
+  {"id":20059,"type":"power","rarity":"SR","name":"愛麗速子","title":"[啊啊，多麼美好的甘甜滋味]","ja":"アグネスタキオン[嗚呼素晴らしき甘味哉]","en":"Agnes Tachyon","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-02-24"},
+  {"id":20060,"type":"power","rarity":"SR","name":"菱曙","title":"[請享用甜～甜的游泳圈]","ja":"ヒシアケボノ[甘～い浮き輪を召し上がれ]","en":"Hishi Akebono","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2023-03-20"},
+  {"id":20061,"type":"stamina","rarity":"SR","name":"黃金船","title":"[阿船標章的拿手料理]","ja":"ゴールドシップ[ゴルシ印のスペシャリテ]","en":"Gold Ship","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-04-19"},
+  {"id":20062,"type":"wisdom","rarity":"SR","name":"丸善斯基","title":"[超水噹噹！兜風♪]","ja":"マルゼンスキー[激マブ！ドライブ♪]","en":"Maruzensky","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-05-19"},
+  {"id":20063,"type":"speed","rarity":"SR","name":"無聲鈴鹿","title":"[從午後陣雨的另一側窺探]","ja":"サイレンススズカ[夕立の向こうからのぞく]","en":"Silence Suzuka","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2023-06-09"},
+  {"id":20064,"type":"guts","rarity":"SR","name":"小林歷奇","title":"[Lucky之神很早起]","ja":"コパノリッキー[ラッキーの神様は早起き]","en":"Copano Rickey","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2023-06-19"},
+  {"id":20065,"type":"power","rarity":"SR","name":"草上飛","title":"[淺嚐佳茗唇齒留香]","ja":"グラスワンダー[よい茶の飲み置き]","en":"Grass Wonder","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2023-07-21"},
+  {"id":20066,"type":"stamina","rarity":"SR","name":"北部玄駒","title":"[助人大將與小小魔女]","ja":"キタサンブラック[お助け大将と小さな魔女]","en":"Kitasan Black","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2023-08-31"},
+  {"id":20067,"type":"wisdom","rarity":"SR","name":"大樹快車","title":"[想撒嬌的Night]","ja":"タイキシャトル[あまえんぼNight]","en":"Taiki Shuttle","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":25,"release":"2023-09-20"},
+  {"id":20068,"type":"stamina","rarity":"SR","name":"優秀素質","title":"[無上的金牌]","ja":"ナイスネイチャ[とびっきりの金メダル]","en":"Nice Nature","rates":[35,38,42,46,50],"uniq":20,"uniqLevel":25,"release":"2023-10-19"},
+  {"id":20069,"type":"speed","rarity":"SR","name":"待兼唐懷瑟","title":"[蜘蛛退散！？]","ja":"マチカネタンホイザ[あくもー退散！？]","en":"Matikanetannhauser","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2023-11-09"},
+  {"id":20070,"type":"guts","rarity":"SR","name":"極峰","title":"[當大姊很辛苦？]","ja":"ヴィルシーナ[長姉は大変？]","en":"Verxina","rates":[0,30,45,60,60],"uniq":0,"uniqLevel":25,"release":"2023-11-20"},
+  {"id":20071,"type":"power","rarity":"SR","name":"萊斯萊斯","title":"[「最強」是能安排出來的！]","ja":"ロイスアンドロイス[『最強』は作れる！]","en":"Royce and Royce","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":25,"release":"2023-12-20"},
+  {"id":20072,"type":"wisdom","rarity":"SR","name":"谷水琴蕾","title":"[擦亮加拉爾的號角吧]","ja":"タニノギムレット[ギャラルホルンを磨き上げよ]","en":"Tanino Gimlet","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2024-01-19"},
+  {"id":20073,"type":"speed","rarity":"SR","name":"島川喬登","title":"[Time flies]","ja":"トーセンジョーダン[Time flies]","en":"Tosen Jordan","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2024-02-24"},
+  {"id":20074,"type":"stamina","rarity":"SR","name":"八重無敵","title":"[該守護的是純潔的眼神]","ja":"ヤエノムテキ[護るべきは無垢の瞳]","en":"Yaeno Muteki","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2024-02-24"},
+  {"id":20075,"type":"guts","rarity":"SR","name":"踢踏城市","title":"[Cheers!]","ja":"タップダンスシチー[Cheers!]","en":"Tap Dance City","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2024-03-21"},
+  {"id":20076,"type":"power","rarity":"SR","name":"空中神宮","title":"[路邊回饋]","ja":"エアシャカール[道端フィードバック]","en":"Air Shakur","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2024-04-09"},
+  {"id":20077,"type":"wisdom","rarity":"SR","name":"緞通烈焰","title":"[塗塗抹抹保持體態！]","ja":"ダンツフレーム[ぬりぬりシェイプアップ！]","en":"Dantsu Flame","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2024-05-10"},
+  {"id":20078,"type":"speed","rarity":"SR","name":"待兼福來","title":"[靠護身符力量福德圓滿！]","ja":"マチカネフクキタル[お守りパワーで福徳円満！]","en":"Matikanefukukitaru","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2024-07-09"},
+  {"id":20079,"type":"guts","rarity":"SR","name":"美麗週日","title":"[帶給大家最棒的美麗☆]","ja":"マーベラスサンデー[みんなにグッドマーベラス☆]","en":"Marvelous Sunday","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2024-08-24"},
+  {"id":20080,"type":"wisdom","rarity":"SR","name":"櫻花桂冠","title":"[妳的花衣]","ja":"サクラローレル[君の花衣]","en":"Sakura Laurel","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2024-09-10"},
+  {"id":20081,"type":"power","rarity":"SR","name":"北方飛翔","title":"[高級訂製服裝包在我身上！]","ja":"ノースフライト[お任せ！オートクチュール]","en":"North Flight","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2024-11-08"},
+  {"id":20082,"type":"speed","rarity":"SR","name":"泡泡糖小子","title":"[濺起浪花打頭陣！]","ja":"バブルガムフェロー[先陣スプラッシュ！]","en":"Bubble Gum Fellow","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2024-12-10"},
+  {"id":20083,"type":"stamina","rarity":"SR","name":"目白拉茉奴","title":"[月下麗人]","ja":"メジロラモーヌ[月下麗人]","en":"Mejiro Ramonu","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2025-01-10"},
+  {"id":20084,"type":"wisdom","rarity":"SR","name":"幸運歐丁香","title":"[喜悅綻放之時]","ja":"ラッキーライラック[喜びの咲く刻]","en":"Lucky Lilac","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2025-02-24"},
+  {"id":20085,"type":"guts","rarity":"SR","name":"目白麥昆","title":"[哈密瓜的呢喃]","ja":"メジロマックイーン[メロンなささやき]","en":"Mejiro McQueen","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2025-02-24"},
+  {"id":20086,"type":"speed","rarity":"SR","name":"米浴","title":"[《幸福的藍薔薇》]","ja":"ライスシャワー[『しあわせの青いバラ』]","en":"Rice Shower","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2025-03-11"},
+  {"id":20087,"type":"power","rarity":"SR","name":"勇敢之心","title":"[Daring Music]","ja":"デアリングハート[Daring Music]","en":"Daring Heart","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":25,"release":"2025-04-10"},
+  {"id":20088,"type":"stamina","rarity":"SR","name":"機伶金花","title":"[匯聚一朵朵的喜悅]","ja":"カレンブーケドール[一輪ずつ、喜びを束ねて]","en":"Curren Bouquetd'or","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":25,"release":"2025-05-12"},
+  {"id":20089,"type":"guts","rarity":"SR","name":"川上公主","title":"[我們的公主風格]","ja":"カワカミプリンセス[私たちのプリンセス流儀]","en":"Kawakami Princess","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":25,"release":"2025-07-11"},
+  {"id":20090,"type":"wisdom","rarity":"SR","name":"微光飛駒","title":"[我就是酷到喵喵叫的英雄啦]","ja":"ビコーペガサス[ニャンともイカすヒーローさ]","en":"Biko Pegasus","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":1,"release":"2025-09-09"},
+  {"id":20091,"type":"speed","rarity":"SR","name":"サクラチトセオー","title":"[静寂を煎じ]","ja":"サクラチトセオー[静寂を煎じ]","en":"Sakura Chitose O","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":0,"release":"2025-10-10"},
+  {"id":20092,"type":"power","rarity":"SR","name":"北幸樽前","title":"[続け故郷へ、けっぱり道！]","ja":"ホッコータルマエ[続け故郷へ、けっぱり道！]","en":"Hokko Tarumae","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":0,"release":"2025-11-10"},
+  {"id":20093,"type":"speed","rarity":"SR","name":"目白多伯","title":"[ぬくもりフォー・ユー]","ja":"メジロドーベル[ぬくもりフォー・ユー]","en":"Mejiro Dober","rates":[5,30,45,60,60],"uniq":0,"uniqLevel":0,"release":"2025-12-11"},
+  {"id":20094,"type":"stamina","rarity":"SR","name":"里見光鑽","title":"[私たちのアイディアノート]","ja":"サトノダイヤモンド[私たちのアイディアノート]","en":"Satono Diamond","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":0,"release":"2026-01-08"},
+  {"id":20095,"type":"guts","rarity":"SR","name":"赤紅渴望","title":"[Fervent Yearning]","ja":"レッドディザイア[Fervent Yearning]","en":"Red Desire","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":0,"release":"2026-02-24"},
+  {"id":20096,"type":"guts","rarity":"SR","name":"大樹快車","title":"[Sushi-Go-Round!]","ja":"タイキシャトル[Sushi-Go-Round!]","en":"Taiki Shuttle","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-02-24"},
+  {"id":20097,"type":"power","rarity":"SR","name":"超級小溪","title":"[温もりの一皿、召し上がれ♪]","ja":"スーパークリーク[温もりの一皿、召し上がれ♪]","en":"Super Creek","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":0,"release":"2026-03-11"},
+  {"id":20098,"type":"wisdom","rarity":"SR","name":"菱亞馬遜","title":"[そびえ立つ背中]","ja":"ヒシアマゾン[そびえ立つ背中]","en":"Hishi Amazon","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":0,"release":"2026-04-10"},
+  {"id":20099,"type":"stamina","rarity":"SR","name":"目白阿爾丹","title":"[夕映えに身をゆだねて]","ja":"メジロアルダン[夕映えに身をゆだねて]","en":"Mejiro Ardan","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":0,"release":"2026-05-11"},
+  {"id":20100,"type":"speed","rarity":"SR","name":"浮岩光王","title":"[瞬光]","ja":"カルストンライトオ[瞬光]","en":"Calstone Light O","rates":[35,38,42,46,50],"uniq":0,"uniqLevel":0,"release":"2026-07-10"},
+  {"id":20101,"type":"guts","rarity":"SR","name":"荒漠英雄","title":"[清く、やわらかな夜]","ja":"ゼンノロブロイ[清く、やわらかな夜]","en":"Zenno Rob Roy","rates":[5,30,45,60,60],"uniq":0,"uniqLevel":0,"release":"2026-09-11"},
+  {"id":20102,"type":"power","rarity":"SR","name":"黃金旅程","title":"[黄昏に馳せる追憶]","ja":"ステイゴールド[黄昏に馳せる追憶]","en":"Stay Gold","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-11-10"},
+  {"id":30001,"type":"guts","rarity":"SSR","name":"特別週","title":"[站上日本第一的舞台]","ja":"スペシャルウィーク[日本一のステージを]","en":"Special Week","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30004,"type":"stamina","rarity":"SSR","name":"黃金船","title":"[不沉戰艦的進擊]","ja":"ゴールドシップ[不沈艦の進撃]","en":"Gold Ship","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30005,"type":"power","rarity":"SSR","name":"伏特加","title":"[伏特加之道]","ja":"ウオッカ[ロード・オブ・ウオッカ]","en":"Vodka","rates":[50,53,57,61,65],"uniq":20,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30006,"type":"guts","rarity":"SSR","name":"草上飛","title":"[千紫萬紅中挺然的一朵]","ja":"グラスワンダー[千紫万紅にまぎれぬ一凛]","en":"Grass Wonder","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30007,"type":"power","rarity":"SSR","name":"神鷹","title":"[狂熱冠軍！]","ja":"エルコンドルパサー[パッションチャンピオーナ！]","en":"El Condor Pasa","rates":[35,40,45,50,50],"uniq":20,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30008,"type":"stamina","rarity":"SSR","name":"青雲天空","title":"[等待已久的大計謀]","ja":"セイウンスカイ[待望の大謀]","en":"Seiun Sky","rates":[50,53,57,61,65],"uniq":20,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30009,"type":"stamina","rarity":"SSR","name":"玉藻十字","title":"[劈開天際的閃電娘！]","ja":"タマモクロス[天をも切り裂くイナズマ娘！]","en":"Tamamo Cross","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30010,"type":"wisdom","rarity":"SSR","name":"美妙姿勢","title":"[滿溢的感謝之情]","ja":"ファインモーション[感謝は指先まで込めて]","en":"Fine Motion","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30011,"type":"guts","rarity":"SSR","name":"艾尼風神","title":"[閃耀地飛身而出]","ja":"アイネスフウジン[飛び出せ、キラメケ]","en":"Ines Fujin","rates":[0,0,0,40,80],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30012,"type":"guts","rarity":"SSR","name":"勝利獎券","title":"[B．N．Winner!!]","ja":"ウイニングチケット[B・N・Winner!!]","en":"Winning Ticket","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30013,"type":"wisdom","rarity":"SSR","name":"空中神宮","title":"[往7公分的前方]","ja":"エアシャカール[7センチの先へ]","en":"Air Shakur","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30016,"type":"stamina","rarity":"SSR","name":"超級小溪","title":"[一顆的安適感]","ja":"スーパークリーク[一粒の安らぎ]","en":"Super Creek","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30017,"type":"power","rarity":"SSR","name":"醒目飛鷹","title":"[這就是我的賽馬娘偶像之道☆]","ja":"スマートファルコン[これが私のウマドル道☆]","en":"Smart Falcon","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-02-24"},
+  {"id":30019,"type":"guts","rarity":"SSR","name":"春烏菈菈","title":"[烏菈菈～的假日]","ja":"ハルウララ[うらら～な休日]","en":"Haru Urara","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2021-02-24"},
+  {"id":30021,"type":"other","rarity":"SSR","name":"駿川手綱","title":"[歡迎來到特雷森學園！]","ja":"駿川たづな[ようこそ、トレセン学園へ！]","en":"Tazuna Hayakawa","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-02-24","kind":"friend"},
+  {"id":30022,"type":"stamina","rarity":"SSR","name":"目白麥昆","title":"[身為『王牌』]","ja":"メジロマックイーン[『エース』として]","en":"Mejiro McQueen","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2021-02-24"},
+  {"id":30023,"type":"stamina","rarity":"SSR","name":"米浴","title":"[『幸福』舞落時]","ja":"ライスシャワー[『幸せ』が舞う時]","en":"Rice Shower","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2021-02-24"},
+  {"id":30024,"type":"power","rarity":"SSR","name":"小栗帽","title":"[「要獲得疼愛唷」]","ja":"オグリキャップ[『愛してもらうんだぞ』]","en":"Oguri Cap","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-03-02"},
+  {"id":30027,"type":"guts","rarity":"SSR","name":"目白善信","title":"[與笨蛋一起笑]","ja":"メジロパーマー[バカと笑え]","en":"Mejiro Palmer","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2021-03-18"},
+  {"id":30029,"type":"stamina","rarity":"SSR","name":"里見光鑽","title":"[超越那個背影]","ja":"サトノダイヤモンド[その背中を越えて]","en":"Satono Diamond","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2021-03-30"},
+  {"id":30030,"type":"guts","rarity":"SSR","name":"待兼唐懷瑟","title":"[Just keep going.]","ja":"マチカネタンホイザ[Just keep going.]","en":"Matikanetannhauser","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":40,"release":"2021-03-30"},
+  {"id":30031,"type":"wisdom","rarity":"SSR","name":"雪之美人","title":"[由故鄉直達的聲援！]","ja":"ユキノビジン[ふるさと直送エール！]","en":"Yukino Bijin","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-04-15"},
+  {"id":30032,"type":"power","rarity":"SSR","name":"八重無敵","title":"[令我靜靜燃燒努力的事物]","ja":"ヤエノムテキ[押して忍べど燃ゆるもの]","en":"Yaeno Muteki","rates":[0,0,0,0,0],"uniq":20,"uniqLevel":30,"release":"2021-04-26"},
+  {"id":30033,"type":"power","rarity":"SSR","name":"勝利獎券","title":"[夢想真的會實現！]","ja":"ウイニングチケット[夢はホントに叶うんだ！]","en":"Winning Ticket","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2021-04-26"},
+  {"id":30034,"type":"power","rarity":"SSR","name":"米浴","title":"[走過轉角就是幸福]","ja":"ライスシャワー[幸せは曲がり角の向こう]","en":"Rice Shower","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2021-08-30"},
+  {"id":30036,"type":"other","rarity":"SSR","name":"樫本理子","title":"[徹底管理主義]","ja":"樫本理子[徹底管理主義]","en":"Riko Kashimoto","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-08-30","kind":"friend"},
+  {"id":30037,"type":"guts","rarity":"SSR","name":"魯道夫象徵","title":"[絕對皇帝]","ja":"シンボリルドルフ[絶対皇帝]","en":"Symboli Rudolf","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-04-19"},
+  {"id":30038,"type":"stamina","rarity":"SSR","name":"櫻花千代王","title":"[正值盛開的櫻花]","ja":"サクラチヨノオー[今ぞ盛りのさくら花]","en":"Sakura Chiyono O","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-05-17"},
+  {"id":30040,"type":"guts","rarity":"SSR","name":"菱曙","title":"[敬請享用第一口！]","ja":"ヒシアケボノ[召しませふぁーすとBite！]","en":"Hishi Akebono","rates":[10,13,16,20,20],"uniq":20,"uniqLevel":30,"release":"2021-05-28"},
+  {"id":30041,"type":"wisdom","rarity":"SSR","name":"目白多伯","title":"[意志、願望]","ja":"メジロドーベル[おもい、ねがう]","en":"Mejiro Dober","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2021-05-28"},
+  {"id":30042,"type":"power","rarity":"SSR","name":"青竹回憶","title":"[Head-on fight！]","ja":"バンブーメモリー[Head-on fight！]","en":"Bamboo Memory","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-06-21"},
+  {"id":30043,"type":"stamina","rarity":"SSR","name":"中山慶典","title":"[43、8、1]","ja":"ナカヤマフェスタ[43、8、1]","en":"Nakayama Festa","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2021-10-20"},
+  {"id":30046,"type":"stamina","rarity":"SSR","name":"勝利獎券","title":"[全力！翻轉！]","ja":"ウイニングチケット[全力！タントラムッッ！]","en":"Winning Ticket","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-07-29"},
+  {"id":30047,"type":"power","rarity":"SSR","name":"大和赤驥","title":"[三倍甜蜜☆假期]","ja":"ダイワスカーレット[トライフル☆バケーション]","en":"Daiwa Scarlet","rates":[15,16,17,18,20],"uniq":0,"uniqLevel":40,"release":"2021-07-29"},
+  {"id":30048,"type":"guts","rarity":"SSR","name":"目白雷恩","title":"[痛快！決勝球！]","ja":"メジロライアン[爽快！ウイニングショット！]","en":"Mejiro Ryan","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2021-07-12"},
+  {"id":30052,"type":"other","rarity":"SSR","name":"明亮光暈","title":"[from the GROUND UP]","ja":"ライトハロー[from the GROUND UP]","en":"Light Hello","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-08-24","kind":"friend"},
+  {"id":30054,"type":"wisdom","rarity":"SSR","name":"優秀素質","title":"[不會連願望都抹去]","ja":"ナイスネイチャ[願いまでは拭わない]","en":"Nice Nature","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-08-20"},
+  {"id":30055,"type":"wisdom","rarity":"SSR","name":"青雲天空","title":"[看來明天全國將染成一片鮮紅♪]","ja":"セイウンスカイ[明日は全国的に赤でしょう♪]","en":"Seiun Sky","rates":[10,12,15,17,20],"uniq":0,"uniqLevel":30,"release":"2021-06-29"},
+  {"id":30056,"type":"power","rarity":"SSR","name":"帝王光輝","title":"[今晚隨華爾滋起舞]","ja":"キングヘイロー[今宵、円舞曲にのせて]","en":"King Halo","rates":[35,40,45,50,50],"uniq":20,"uniqLevel":30,"release":"2021-06-29"},
+  {"id":30058,"type":"power","rarity":"SSR","name":"東海帝皇","title":"[兩道高貴之光]","ja":"トウカイテイオー[ふたつのノーブルライト]","en":"Tokai Teio","rates":[15,16,17,18,20],"uniq":0,"uniqLevel":30,"release":"2021-05-26"},
+  {"id":30059,"type":"stamina","rarity":"SSR","name":"美浦波旁","title":"[祝福就像賦格曲]","ja":"ミホノブルボン[祝福はフーガ]","en":"Mihono Bourbon","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2021-06-23"},
+  {"id":30060,"type":"guts","rarity":"SSR","name":"雙渦輪","title":"[眾星齊聚]","ja":"ツインターボ[集まってコンステレーション]","en":"Twin Turbo","rates":[15,16,17,18,20],"uniq":0,"uniqLevel":30,"release":"2021-07-21"},
+  {"id":30061,"type":"wisdom","rarity":"SSR","name":"琵琶晨光","title":"[合奏旋律]","ja":"ビワハヤヒデ[響き合うストレイン]","en":"Biwa Hayahide","rates":[20,22,25,27,30],"uniq":0,"uniqLevel":30,"release":"2021-08-18"},
+  {"id":30062,"type":"stamina","rarity":"SSR","name":"無聲鈴鹿","title":"[WINNING DREAM]","ja":"サイレンススズカ[WINNING DREAM]","en":"Silence Suzuka","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2021-08-24"},
+  {"id":30063,"type":"guts","rarity":"SSR","name":"生野狄杜斯","title":"[內心與雙腳都溫暖]","ja":"イクノディクタス[心と足元は温かく]","en":"Ikuno Dictus","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-09-20"},
+  {"id":30064,"type":"power","rarity":"SSR","name":"玉藻十字","title":"[萬聖夜大鬧一場吧！]","ja":"タマモクロス[やったれハロウィンナイト！]","en":"Tamamo Cross","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2021-09-29"},
+  {"id":30066,"type":"wisdom","rarity":"SSR","name":"美浦波旁","title":"[幽靈小姐與萬聖節的魔法]","ja":"ミホノブルボン[幽霊さんとハロウィンの魔法]","en":"Mihono Bourbon","rates":[10,12,15,17,20],"uniq":0,"uniqLevel":40,"release":"2021-09-29"},
+  {"id":30067,"type":"other","rarity":"SSR","name":"齊聚於王座之人","title":"[尊崇敬愛]","ja":"玉座に集いし者たち[尊尚親愛]","en":"The Throne's Assemblage","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-07-20","kind":"group"},
+  {"id":30068,"type":"wisdom","rarity":"SSR","name":"真機伶","title":"[悲傷的妳、美麗的妳]","ja":"カレンチャン[かなし君、うつくし君]","en":"Curren Chan","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2021-10-28"},
+  {"id":30069,"type":"stamina","rarity":"SSR","name":"成田白仁","title":"[傲天響箭]","ja":"ナリタブライアン[天嗤う鏑矢]","en":"Narita Brian","rates":[20,25,30,35,35],"uniq":20,"uniqLevel":30,"release":"2021-10-28"},
+  {"id":30070,"type":"guts","rarity":"SSR","name":"雪之美人","title":"[照亮夜晚的酬神舞]","ja":"ユキノビジン[宵照らす奉納舞]","en":"Yukino Bijin","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2021-10-28"},
+  {"id":30071,"type":"power","rarity":"SSR","name":"大德太陽","title":"[跳吧、叫吧、嗨起來吧！]","ja":"ダイタクヘリオス[おどれ・さわげ・フェスれ！]","en":"Daitaku Helios","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-11-19"},
+  {"id":30073,"type":"wisdom","rarity":"SSR","name":"成田大進","title":"[固執的市集]","ja":"ナリタタイシン[いじっぱりのマルクト]","en":"Narita Taishin","rates":[0,0,0,0,0],"uniq":20,"uniqLevel":30,"release":"2021-11-29"},
+  {"id":30074,"type":"power","rarity":"SSR","name":"美麗週日","title":"[雪晶之日]","ja":"マーベラスサンデー[スノウクリスタル・デイ]","en":"Marvelous Sunday","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":40,"release":"2021-11-29"},
+  {"id":30075,"type":"stamina","rarity":"SSR","name":"曼哈頓咖啡","title":"[獨奏螺旋卡農曲]","ja":"マンハッタンカフェ[独奏・螺旋追走曲]","en":"Manhattan Cafe","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2021-12-14"},
+  {"id":30077,"type":"power","rarity":"SSR","name":"愛慕織姬","title":"[夜之曙光、天之祥星]","ja":"アドマイヤベガ[夜に暁、空に瑞星]","en":"Admire Vega","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2021-12-31"},
+  {"id":30079,"type":"stamina","rarity":"SSR","name":"名將怒濤","title":"[想飛奔出去的心情]","ja":"メイショウドトウ[飛びも出でぬべき心地すれ]","en":"Meisho Doto","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2021-12-31"},
+  {"id":30080,"type":"other","rarity":"SSR","name":"安心澤刺刺美","title":"[先來扎一針吧？]","ja":"安心沢刺々美[ブスッといっとく？]","en":"Sasami Anshinzawa","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-01-11","kind":"friend"},
+  {"id":30081,"type":"other","rarity":"SSR","name":"隊伍＜天狼星＞","title":"[一起繼續創造的回憶]","ja":"チーム＜シリウス＞[紡がれてゆく想い]","en":"Team Sirius","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":40,"release":"2022-03-18","kind":"group"},
+  {"id":30082,"type":"wisdom","rarity":"SSR","name":"西野花","title":"[將思念裝進小小的杯中]","ja":"ニシノフラワー[小さなカップに想いをこめて]","en":"Nishino Flower","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2022-01-28"},
+  {"id":30083,"type":"guts","rarity":"SSR","name":"櫻花驀進王","title":"[爆快！最快！花之風暴！]","ja":"サクラバクシンオー[爆速！最速！花あらし！]","en":"Sakura Bakushin O","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-01-28"},
+  {"id":30085,"type":"power","rarity":"SSR","name":"愛麗數碼","title":"[同處的幸福]","ja":"アグネスデジタル[そこに“いる”幸せ]","en":"Agnes Digital","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-02-08"},
+  {"id":30087,"type":"stamina","rarity":"SSR","name":"目白光明","title":"[Little by Little]","ja":"メジロブライト[リトル・バイ・リトル]","en":"Mejiro Bright","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2022-02-24"},
+  {"id":30088,"type":"wisdom","rarity":"SSR","name":"里見光鑽","title":"[SPECIAL DREAMERS!!]","ja":"サトノダイヤモンド[SPECIAL DREAMERS!!]","en":"Satono Diamond","rates":[10,12,15,17,20],"uniq":0,"uniqLevel":40,"release":"2022-02-24"},
+  {"id":30089,"type":"guts","rarity":"SSR","name":"美麗週日","title":"[讓世界更加☆美麗]","ja":"マーベラスサンデー[世界にもっと☆マーベラス]","en":"Marvelous Sunday","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2022-03-07"},
+  {"id":30090,"type":"stamina","rarity":"SSR","name":"魯道夫象徵","title":"[Enchaînement]","ja":"シンボリルドルフ[Enchaînement]","en":"Symboli Rudolf","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-03-29"},
+  {"id":30091,"type":"wisdom","rarity":"SSR","name":"天狼星象徵","title":"[Escorte étoile]","ja":"シリウスシンボリ[Escorte étoile]","en":"Sirius Symboli","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2022-03-29"},
+  {"id":30093,"type":"power","rarity":"SSR","name":"大和赤驥","title":"[Outfit as No.1]","ja":"ダイワスカーレット[Outfit as No.1]","en":"Daiwa Scarlet","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-04-11"},
+  {"id":30094,"type":"guts","rarity":"SSR","name":"青竹回憶","title":"[把這股意志傳出去吧！]","ja":"バンブーメモリー[届け、このオモイ！]","en":"Bamboo Memory","rates":[20,31,42,53,65],"uniq":0,"uniqLevel":30,"release":"2022-04-28"},
+  {"id":30096,"type":"power","rarity":"SSR","name":"川上公主","title":"[Hurray Hurray☆Princess!]","ja":"カワカミプリンセス[フレフレ☆プリンセス！]","en":"Kawakami Princess","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":40,"release":"2022-04-28"},
+  {"id":30097,"type":"wisdom","rarity":"SSR","name":"千明代表","title":"[Dear Mr. C.B.]","ja":"ミスターシービー[Dear Mr. C.B.]","en":"Mr. C.B.","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2022-05-10"},
+  {"id":30098,"type":"power","rarity":"SSR","name":"春烏菈菈","title":"[烏菈菈之歌．Passion♪]","ja":"ハルウララ[うららか・ぱっしょん♪]","en":"Haru Urara","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-05-30"},
+  {"id":30099,"type":"stamina","rarity":"SSR","name":"生野狄杜斯","title":"[可愛的金蘭之交們]","ja":"イクノディクタス[愛すべき金蘭のつどい]","en":"Ikuno Dictus","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-05-30"},
+  {"id":30100,"type":"wisdom","rarity":"SSR","name":"米浴","title":"[嚮往的景色]","ja":"ライスシャワー[あこがれの景色]","en":"Rice Shower","rates":[10,13,16,20,20],"uniq":0,"uniqLevel":40,"release":"2022-05-30"},
+  {"id":30102,"type":"guts","rarity":"SSR","name":"神鷹","title":"[光芒四射奔馳∞]","ja":"エルコンドルパサー[キラキラカケル∞]","en":"El Condor Pasa","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-06-30"},
+  {"id":30103,"type":"wisdom","rarity":"SSR","name":"待兼唐懷瑟","title":"[待唐☆大冒險]","ja":"マチカネタンホイザ[マチタン☆アドベンチャー]","en":"Matikanetannhauser","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-06-30"},
+  {"id":30104,"type":"stamina","rarity":"SSR","name":"荒漠英雄","title":"[「羅德奈特與夢之石」]","ja":"ゼンノロブロイ[『ロードナイトと夢の石』]","en":"Zenno Rob Roy","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2022-06-30"},
+  {"id":30105,"type":"guts","rarity":"SSR","name":"特別週","title":"[和我們一起抓住夢想吧！]","ja":"スペシャルウィーク[私たちと夢、掴みましょう！]","en":"Special Week","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2022-07-20"},
+  {"id":30106,"type":"power","rarity":"SSR","name":"氣槽","title":"[邁向理想的薰風]","ja":"エアグルーヴ[理想へ向かう青嵐]","en":"Air Groove","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2022-07-11"},
+  {"id":30108,"type":"wisdom","rarity":"SSR","name":"中山慶典","title":"[縱情委身一天地六]","ja":"ナカヤマフェスタ[一天地六に身を任せ]","en":"Nakayama Festa","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-07-29"},
+  {"id":30109,"type":"guts","rarity":"SSR","name":"櫻花千代王","title":"[有超讚心志就有櫻花心意]","ja":"サクラチヨノオー[チョベリグ心あれば桜心]","en":"Sakura Chiyono O","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":40,"release":"2022-07-29"},
+  {"id":30110,"type":"stamina","rarity":"SSR","name":"曼哈頓咖啡","title":"[It's on the house.]","ja":"マンハッタンカフェ[It's on the house.]","en":"Manhattan Cafe","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-08-19"},
+  {"id":30111,"type":"wisdom","rarity":"SSR","name":"東海帝皇","title":"[帝皇──皇──皇──！！！]","ja":"トウカイテイオー[テイオー・オー・オー！！！]","en":"Tokai Teio","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-08-29"},
+  {"id":30112,"type":"guts","rarity":"SSR","name":"雙渦輪","title":"[TT Ignition!]","ja":"ツインターボ[TT Ignition!]","en":"Twin Turbo","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2022-08-29"},
+  {"id":30113,"type":"stamina","rarity":"SSR","name":"琵琶晨光","title":"[烏托邦設計師]","ja":"ビワハヤヒデ[ユークロニア・アーキテクト]","en":"Biwa Hayahide","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2022-08-29"},
+  {"id":30114,"type":"power","rarity":"SSR","name":"第一紅寶","title":"[啊，華麗一族]","ja":"ダイイチルビー[嗚呼華麗ナル一族]","en":"Daiichi Ruby","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2022-09-20"},
+  {"id":30115,"type":"stamina","rarity":"SSR","name":"目白善信","title":"[月下的小惡魔♪]","ja":"メジロパーマー[月下の悪魔ちゃん♪]","en":"Mejiro Palmer","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2022-09-29"},
+  {"id":30117,"type":"guts","rarity":"SSR","name":"新光風","title":"[重磅登場！恐怖的魔王軍]","ja":"シンコウウインディ[とびだせ！恐怖の魔王軍]","en":"Shinko Windy","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2022-09-29"},
+  {"id":30118,"type":"stamina","rarity":"SSR","name":"克莉斯耶絲象徵","title":"[A Win Foreshadowed]","ja":"シンボリクリスエス[A Win Foreshadowed]","en":"Symboli Kris S","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2022-10-19"},
+  {"id":30120,"type":"guts","rarity":"SSR","name":"八重無敵","title":"[焦灼天際的祈願之火]","ja":"ヤエノムテキ[天まで焦がせ祈りの火]","en":"Yaeno Muteki","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2022-10-28"},
+  {"id":30123,"type":"power","rarity":"SSR","name":"成田白仁","title":"[GLAD TIDINGS]","ja":"ナリタブライアン[GLAD TIDINGS]","en":"Narita Brian","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2022-11-28"},
+  {"id":30124,"type":"wisdom","rarity":"SSR","name":"氣槽","title":"[Are you merry?]","ja":"エアグルーヴ[Are you merry?]","en":"Air Groove","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2022-11-28"},
+  {"id":30125,"type":"stamina","rarity":"SSR","name":"櫻花桂冠","title":"[從現在開始Don't stop!]","ja":"サクラローレル[ここからはDon't stop!]","en":"Sakura Laurel","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2022-11-28"},
+  {"id":30126,"type":"guts","rarity":"SSR","name":"山人西風","title":"[化為無人知曉的烈風]","ja":"ヤマニンゼファー[誰も知らない風へ]","en":"Yamanin Zephyr","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-12-20"},
+  {"id":30127,"type":"stamina","rarity":"SSR","name":"特別週","title":"[板羽球祈願消災解厄]","ja":"スペシャルウィーク[ハネ退け魔を退け願い込め]","en":"Special Week","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2022-12-29"},
+  {"id":30128,"type":"wisdom","rarity":"SSR","name":"東商變革","title":"[難捉摸的絕色佳人]","ja":"スイープトウショウ[気まぐれ絶佳]","en":"Sweep Tosho","rates":[20,25,30,35,35],"uniq":40,"uniqLevel":30,"release":"2022-12-29","uniqCond":"bond80"},
+  {"id":30129,"type":"power","rarity":"SSR","name":"草上飛","title":"[源遠流長冬夏青青]","ja":"グラスワンダー[遥か流るる冬夏青青]","en":"Grass Wonder","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2022-12-29"},
+  {"id":30130,"type":"guts","rarity":"SSR","name":"喜嘉奇蹟","title":"[To you]","ja":"ケイエスミラクル[To you]","en":"K.S.Miracle","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-01-20"},
+  {"id":30132,"type":"power","rarity":"SSR","name":"微光飛駒","title":"[變身！男侍造型！]","ja":"ビコーペガサス[変身！ギャルソンフォーム！]","en":"Biko Pegasus","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-01-30"},
+  {"id":30133,"type":"wisdom","rarity":"SSR","name":"菱曙","title":"[帶來笑容的黑巧克力]","ja":"ヒシアケボノ[フォンデンテで笑って]","en":"Hishi Akebono","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2023-01-30"},
+  {"id":30134,"type":"wisdom","rarity":"SSR","name":"目白拉茉奴","title":"[燦爛]","ja":"メジロラモーヌ[燦爛]","en":"Mejiro Ramonu","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-02-24"},
+  {"id":30136,"type":"guts","rarity":"SSR","name":"克莉斯耶絲象徵","title":"[Unyielding resolve]","ja":"シンボリクリスエス[Unyielding resolve]","en":"Symboli Kris S","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":40,"release":"2023-02-24"},
+  {"id":30137,"type":"other","rarity":"SSR","name":"身兼指導者的始祖們","title":"[邁向永恆延續的榮光]","ja":"祖にして導く者[永劫続く栄光へ]","en":"Ancestors & Guides","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2023-03-20","kind":"group"},
+  {"id":30138,"type":"power","rarity":"SSR","name":"優秀素質","title":"[現在還請不要闔上雙眼]","ja":"ナイスネイチャ[今は瞳を閉じないで]","en":"Nice Nature","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-03-29"},
+  {"id":30139,"type":"stamina","rarity":"SSR","name":"目白麥昆","title":"[我的心已被晚風帶走]","ja":"メジロマックイーン[心、夜風にさらわれて]","en":"Mejiro McQueen","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2023-03-29"},
+  {"id":30141,"type":"wisdom","rarity":"SSR","name":"美浦波旁","title":"[任務『心靈的營養補給』]","ja":"ミホノブルボン[ミッション『心の栄養補給』]","en":"Mihono Bourbon","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-04-28"},
+  {"id":30142,"type":"stamina","rarity":"SSR","name":"櫻花桂冠","title":"[此刻，櫻花爛漫]","ja":"サクラローレル[刻下、桜花爛漫]","en":"Sakura Laurel","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-04-28"},
+  {"id":30143,"type":"power","rarity":"SSR","name":"生野狄杜斯","title":"[抵達的景色]","ja":"イクノディクタス[たどり着いた景色]","en":"Ikuno Dictus","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2023-04-28"},
+  {"id":30145,"type":"power","rarity":"SSR","name":"谷水琴蕾","title":"[Welcome to Umayuru]","ja":"タニノギムレット[Welcome to Umayuru]","en":"Tanino Gimlet","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":40,"release":"2022-10-17"},
+  {"id":30146,"type":"wisdom","rarity":"SSR","name":"小栗帽","title":"[奔跑吧、奔跑吧、奔跑吧！！]","ja":"オグリキャップ[駆けよ、駆けよ、駆けよ！！]","en":"Oguri Cap","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2022-10-28"},
+  {"id":30148,"type":"guts","rarity":"SSR","name":"大和赤驥","title":"[Something Blue]","ja":"ダイワスカーレット[Something Blue]","en":"Daiwa Scarlet","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2023-05-29"},
+  {"id":30149,"type":"wisdom","rarity":"SSR","name":"奧斯頓真弓","title":"[精心訂製的回憶]","ja":"アストンマーチャン[オートクチュール・メモリー]","en":"Aston Machan","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-05-29"},
+  {"id":30150,"type":"stamina","rarity":"SSR","name":"伏特加","title":"[點燃內心！！]","ja":"ウオッカ[ハート・イグニッション！！]","en":"Vodka","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2023-05-29"},
+  {"id":30151,"type":"power","rarity":"SSR","name":"重砲","title":"[Chill chill night*]","ja":"マヤノトップガン[Chill chill night*]","en":"Mayano Top Gun","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-06-19"},
+  {"id":30152,"type":"wisdom","rarity":"SSR","name":"好歌劇","title":"[All'alba vincerò!]","ja":"テイエムオペラオー[All'alba vincerò!]","en":"TM Opera O","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-06-09"},
+  {"id":30153,"type":"guts","rarity":"SSR","name":"黃金城市","title":"[柔和月色]","ja":"ゴールドシチー[優しい月]","en":"Gold City","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-06-29"},
+  {"id":30155,"type":"wisdom","rarity":"SSR","name":"大德太陽","title":"[#夏日 #全新的自己]","ja":"ダイタクヘリオス[#夏 #新しい自分]","en":"Daitaku Helios","rates":[20,25,30,35,35],"uniq":40,"uniqLevel":40,"release":"2023-06-29","uniqCond":"bond80"},
+  {"id":30156,"type":"power","rarity":"SSR","name":"奇銳駿","title":"[畢生的奇蹟]","ja":"ワンダーアキュート[ライフロング・ワンダー]","en":"Wonder Acute","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-07-21"},
+  {"id":30157,"type":"wisdom","rarity":"SSR","name":"曼哈頓咖啡","title":"[與你共睹的泡沫]","ja":"マンハッタンカフェ[君と見る泡沫]","en":"Manhattan Cafe","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-07-31"},
+  {"id":30158,"type":"guts","rarity":"SSR","name":"叢林口袋","title":"[疾馳在這火熱的夏天吧！]","ja":"ジャングルポケット[トばすぜホットサマー！]","en":"Jungle Pocket","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-07-31"},
+  {"id":30160,"type":"other","rarity":"SSR","name":"佐岳鳴","title":"[L'aube將至]","ja":"佐岳メイ[L'aubeは迫りて]","en":"Mei Satake","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2023-08-24","kind":"friend"},
+  {"id":30162,"type":"stamina","rarity":"SSR","name":"愛慕織姬","title":"[Precious☆Moments]","ja":"アドマイヤベガ[Precious☆Moments]","en":"Admire Vega","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2023-08-24"},
+  {"id":30163,"type":"wisdom","rarity":"SSR","name":"中山慶典","title":"[賭場上盛開的堇花]","ja":"ナカヤマフェスタ[鉄火場に咲く菫]","en":"Nakayama Festa","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2023-08-31"},
+  {"id":30164,"type":"power","rarity":"SSR","name":"菱亞馬遜","title":"[懷抱熊熊燃燒的鬥志]","ja":"ヒシアマゾン[炎々、闘志を抱き]","en":"Hishi Amazon","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2023-09-20"},
+  {"id":30165,"type":"stamina","rarity":"SSR","name":"谷水琴蕾","title":"[幸運女神的喝采]","ja":"タニノギムレット[フォルトゥーナの喝采]","en":"Tanino Gimlet","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2023-09-29"},
+  {"id":30166,"type":"guts","rarity":"SSR","name":"踢踏城市","title":"[高聲YO-HO!]","ja":"タップダンスシチー[高らかにYO-HO!]","en":"Tap Dance City","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-09-29"},
+  {"id":30169,"type":"power","rarity":"SSR","name":"鶴丸強志","title":"[天降凡塵的微笑]","ja":"ツルマルツヨシ[天より遣われし微笑み]","en":"Tsurumaru Tsuyoshi","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-10-30"},
+  {"id":30170,"type":"guts","rarity":"SSR","name":"帝王光輝","title":"[流轉吧，我的舞蹈]","ja":"キングヘイロー[我が舞、巡りて]","en":"King Halo","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-10-30"},
+  {"id":30171,"type":"power","rarity":"SSR","name":"春烏菈菈","title":"[啊啊，真開心呀真開心！]","ja":"ハルウララ[ああ、楽しや、楽しや！]","en":"Haru Urara","rates":[20,20,20,20,20],"uniq":40,"uniqLevel":40,"release":"2023-10-30","uniqCond":"bond80"},
+  {"id":30172,"type":"wisdom","rarity":"SSR","name":"目白麥昆","title":"[轟出去吧──！！？]","ja":"メジロマックイーン[かっとばせー！ですわ！？]","en":"Mejiro McQueen","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2023-11-09"},
+  {"id":30173,"type":"stamina","rarity":"SSR","name":"萬籟爭鳴","title":"[大地與我們的ensemble]","ja":"サウンズオブアース[大地と我らのアンサンブル]","en":"Sounds of Earth","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2023-11-20"},
+  {"id":30175,"type":"power","rarity":"SSR","name":"目白拉茉奴","title":"[融冬熾火]","ja":"メジロラモーヌ[冬溶かす熾火]","en":"Mejiro Ramonu","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-11-30"},
+  {"id":30176,"type":"guts","rarity":"SSR","name":"目白雷恩","title":"[精挑細選，飽含心意]","ja":"メジロライアン[選んで選んで、想いを込めて]","en":"Mejiro Ryan","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2023-11-30"},
+  {"id":30177,"type":"guts","rarity":"SSR","name":"比布魯斯","title":"[充滿自信的勝利笑容]","ja":"ヴィブロス[会心のウイニングスマイル]","en":"Vivlos","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-12-20"},
+  {"id":30179,"type":"wisdom","rarity":"SSR","name":"里見光鑽","title":"[將百花的祈願寄於心中]","ja":"サトノダイヤモンド[百花の願いをこの胸に]","en":"Satono Diamond","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2023-12-28"},
+  {"id":30180,"type":"other","rarity":"SSR","name":"持續刻劃著歷史的賽馬娘們","title":"[永不歇止！]","ja":"刻み続ける者たち[この先も！]","en":"Carvers of History","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":40,"release":"2023-12-28","kind":"group"},
+  {"id":30181,"type":"stamina","rarity":"SSR","name":"雙渦輪","title":"[齊唱眾人心意]","ja":"ツインターボ[ウタエミンナノ]","en":"Twin Turbo","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2023-12-28"},
+  {"id":30182,"type":"stamina","rarity":"SSR","name":"北幸樽前","title":"[潔白羽翼衣錦還鄉]","ja":"ホッコータルマエ[白い翼は舞い戻りて]","en":"Hokko Tarumae","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2024-01-19"},
+  {"id":30183,"type":"power","rarity":"SSR","name":"勝利獎券","title":"[兩抹小小的笑容]","ja":"ウイニングチケット[小さな笑顔、2つ]","en":"Winning Ticket","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-01-31"},
+  {"id":30185,"type":"wisdom","rarity":"SSR","name":"北方飛翔","title":"[GO！時尚達人！]","ja":"ノースフライト[ゴー・ファッショニスタ！]","en":"North Flight","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2024-01-31"},
+  {"id":30187,"type":"guts","rarity":"SSR","name":"黃金巨匠","title":"[唯君臨矣。]","ja":"オルフェーヴル[只、君臨す。]","en":"Orfevre","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-02-24"},
+  {"id":30188,"type":"other","rarity":"SSR","name":"都留岐涼花","title":"[攜手描繪的閃耀時刻]","ja":"都留岐涼花[共に描くキラメキ]","en":"Ryoka Tsurugi","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2024-02-24","kind":"friend"},
+  {"id":30189,"type":"guts","rarity":"SSR","name":"北部玄駒","title":"[兩人的輕快舞步]","ja":"キタサンブラック[2人のバウンス・シャッセ]","en":"Kitasan Black","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2024-01-19"},
+  {"id":30190,"type":"stamina","rarity":"SSR","name":"大鳴大放","title":"[激情的雙人舞]","ja":"ドゥラメンテ[激情のピッツィカ]","en":"Duramente","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2024-02-14"},
+  {"id":30191,"type":"power","rarity":"SSR","name":"萬籟爭鳴","title":"[與你共奏brillante的旋律]","ja":"サウンズオブアース[ブリッランテな旋律を君と]","en":"Sounds of Earth","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":30,"release":"2024-03-12"},
+  {"id":30193,"type":"stamina","rarity":"SSR","name":"高尚駿逸","title":"[Over the Ocean]","ja":"シュヴァルグラン[Over the Ocean]","en":"Cheval Grand","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-03-21"},
+  {"id":30194,"type":"guts","rarity":"SSR","name":"萊茵實力","title":"[后冠所描繪出的能量線]","ja":"ラインクラフト[ティアラが描くレイライン]","en":"Rhein Kraft","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-03-21"},
+  {"id":30195,"type":"power","rarity":"SSR","name":"喜嘉奇蹟","title":"[展翅的白鳥]","ja":"ケイエスミラクル[白い鳥のアラベスク]","en":"K.S.Miracle","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-03-29"},
+  {"id":30197,"type":"power","rarity":"SSR","name":"青竹回憶","title":"[Burning!!]","ja":"バンブーメモリー[Burning!!]","en":"Bamboo Memory","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-03-29"},
+  {"id":30198,"type":"wisdom","rarity":"SSR","name":"新宇宙","title":"[致V.E.R.2285的你]","ja":"ネオユニヴァース[V.E.R.2285のあなたへ]","en":"Neo Universe","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2024-04-09"},
+  {"id":30199,"type":"stamina","rarity":"SSR","name":"菱奇蹟","title":"[努力的奇蹟！]","ja":"ヒシミラクル[わーく・あ・みらくる！]","en":"Hishi Miracle","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-04-30"},
+  {"id":30200,"type":"guts","rarity":"SSR","name":"無需理由","title":"[大膽無畏的士兵啊]","ja":"ノーリーズン[大胆不敵の兵よ]","en":"No Reason","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-04-30"},
+  {"id":30201,"type":"wisdom","rarity":"SSR","name":"成田大進","title":"[Take Them Down!]","ja":"ナリタタイシン[Take Them Down!]","en":"Narita Taishin","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-04-30"},
+  {"id":30202,"type":"guts","rarity":"SSR","name":"伏特加","title":"[明日騎乘]","ja":"ウオッカ[明日のライド・オン]","en":"Vodka","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-05-10"},
+  {"id":30203,"type":"power","rarity":"SSR","name":"叢林口袋","title":"[新時代的開創者]","ja":"ジャングルポケット[新時代を開く者]","en":"Jungle Pocket","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-05-20"},
+  {"id":30204,"type":"power","rarity":"SSR","name":"青雲天空","title":"[於幸福的氣息中半夢半醒]","ja":"セイウンスカイ[幸福の匂いにまどろむ]","en":"Seiun Sky","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-05-30"},
+  {"id":30207,"type":"other","rarity":"SSR","name":"秋川理事長","title":"[謹製！特大夢想胡蘿蔔！]","ja":"秋川理事長[謹製ッ！特大夢にんじん！]","en":"Yayoi Akikawa","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2024-06-26","kind":"friend"},
+  {"id":30208,"type":"power","rarity":"SSR","name":"西野花","title":"[在晨曦下的草莓田]","ja":"ニシノフラワー[朝焼け苺の畑にて]","en":"Nishino Flower","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-06-26"},
+  {"id":30209,"type":"stamina","rarity":"SSR","name":"緞通烈焰","title":"[舞台就此揭幕]","ja":"ダンツフレーム[そして幕は上がる]","en":"Dantsu Flame","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":30,"release":"2024-07-09"},
+  {"id":30211,"type":"wisdom","rarity":"SSR","name":"小林歷奇","title":"[Lucky☆Summertime]","ja":"コパノリッキー[Lucky☆Summertime]","en":"Copano Rickey","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-07-29"},
+  {"id":30212,"type":"stamina","rarity":"SSR","name":"奇銳駿","title":"[那年夏天的分界線]","ja":"ワンダーアキュート[あの夏のキリトリ線]","en":"Wonder Acute","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2024-07-29"},
+  {"id":30214,"type":"guts","rarity":"SSR","name":"美妙姿勢","title":"[歷史與美食完全網羅]","ja":"ファインモーション[歴史も美食も余すところなく]","en":"Fine Motion","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-08-14"},
+  {"id":30216,"type":"guts","rarity":"SSR","name":"迷人景致","title":"[致我學堂，滿懷愛意]","ja":"ブエナビスタ[我が学び舎へ、愛をこめて]","en":"Buena Vista","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-08-24"},
+  {"id":30217,"type":"wisdom","rarity":"SSR","name":"西薩里奧","title":"[慈惠的Mother Sea]","ja":"シーザリオ[慈恵のMother Sea]","en":"Cesario","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2024-09-20"},
+  {"id":30218,"type":"wisdom","rarity":"SSR","name":"大樹快車","title":"[月下的Sunshine]","ja":"タイキシャトル[月下のSunshine]","en":"Taiki Shuttle","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-08-30"},
+  {"id":30219,"type":"guts","rarity":"SSR","name":"富士奇石","title":"[在煩惱嗎？女孩]","ja":"フジキセキ[悩み事かい？ポニーちゃん]","en":"Fuji Kiseki","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-08-30"},
+  {"id":30220,"type":"wisdom","rarity":"SSR","name":"克莉斯耶絲象徵","title":"[Rewarding Job]","ja":"シンボリクリスエス[Rewarding Job]","en":"Symboli Kris S","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-08-30"},
+  {"id":30221,"type":"stamina","rarity":"SSR","name":"里見光鑽","title":"[今天也開心又美味]","ja":"サトノダイヤモンド[今日もたのしく、おいしく。]","en":"Satono Diamond","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-08-24"},
+  {"id":30222,"type":"power","rarity":"SSR","name":"希望城市","title":"[KNOCK 'EM DOWN!]","ja":"エスポワールシチー[KNOCK 'EM DOWN!]","en":"Espoir City","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-09-10"},
+  {"id":30223,"type":"guts","rarity":"SSR","name":"菱亞馬遜","title":"[全力嘶吼，副歌熱唱]","ja":"ヒシアマゾン[牙を立て、リフレイン]","en":"Hishi Amazon","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-09-30"},
+  {"id":30225,"type":"guts","rarity":"SSR","name":"待兼福來","title":"[強力演奏三人組]","ja":"マチカネフクキタル[メークパワートリオ]","en":"Matikanefukukitaru","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-09-30"},
+  {"id":30226,"type":"stamina","rarity":"SSR","name":"空中神宮","title":"[Cocoon]","ja":"エアシャカール[Cocoon]","en":"Air Shakur","rates":[0,0,0,40,80],"uniq":0,"uniqLevel":30,"release":"2024-10-29"},
+  {"id":30227,"type":"wisdom","rarity":"SSR","name":"大和赤驥","title":"[迎面的風吹向緋紅的妳]","ja":"ダイワスカーレット[緋色の君へ風が吹く]","en":"Daiwa Scarlet","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-10-29"},
+  {"id":30228,"type":"power","rarity":"SSR","name":"克莉斯耶絲象徵","title":"[COOL⇔CRAZY/Buddy]","ja":"シンボリクリスエス[COOL⇔CRAZY/Buddy]","en":"Symboli Kris S","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-11-08"},
+  {"id":30229,"type":"wisdom","rarity":"SSR","name":"愛麗數碼","title":"[【通知】有新刊！]","ja":"アグネスデジタル[【告知】新刊あります！]","en":"Agnes Digital","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-11-28"},
+  {"id":30231,"type":"power","rarity":"SSR","name":"好歌劇","title":"[統御諸王的霸者]","ja":"テイエムオペラオー[王を統べて覇す者]","en":"TM Opera O","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2024-11-28"},
+  {"id":30232,"type":"guts","rarity":"SSR","name":"疾風裝束","title":"[Blast Off!]","ja":"ブラストワンピース[Blast Off!]","en":"Blast Onepiece","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2024-12-10"},
+  {"id":30233,"type":"wisdom","rarity":"SSR","name":"魯道夫象徵","title":"[力透紙背]","ja":"シンボリルドルフ[雲煙飛動]","en":"Symboli Rudolf","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-12-27"},
+  {"id":30234,"type":"power","rarity":"SSR","name":"目白阿爾丹","title":"[致深閨少女]","ja":"メジロアルダン[深窓の少女へ]","en":"Mejiro Ardan","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2024-12-27"},
+  {"id":30237,"type":"guts","rarity":"SSR","name":"真機伶","title":"[Cutest in Ur ♡]","ja":"カレンチャン[Cutest in Ur ♡]","en":"Curren Chan","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2025-01-31"},
+  {"id":30238,"type":"wisdom","rarity":"SSR","name":"生野狄杜斯","title":"[鐵娘子也露出微笑]","ja":"イクノディクタス[鉄の乙女も微笑んで]","en":"Ikuno Dictus","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2025-01-31"},
+  {"id":30239,"type":"stamina","rarity":"SSR","name":"優秀素質","title":"[我只破例這一次喔？]","ja":"ナイスネイチャ[これきり、特別ですよ？]","en":"Nice Nature","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2025-01-31"},
+  {"id":30240,"type":"stamina","rarity":"SSR","name":"叢林口袋","title":"[「最強的人是我！！」]","ja":"ジャングルポケット[『最強は俺だ！！』]","en":"Jungle Pocket","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2025-02-14"},
+  {"id":30241,"type":"other","rarity":"SSR","name":"體現傳說之人","title":"[指引之光]","ja":"伝説の体現者[導きの光]","en":"Embodiment of Legends","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2025-02-24","kind":"group"},
+  {"id":30243,"type":"power","rarity":"SSR","name":"放聲歡呼","title":"[NEW TALES AWAIT]","ja":"グランアレグリア[NEW TALES AWAIT]","en":"Gran Alegria","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2025-02-24"},
+  {"id":30244,"type":"stamina","rarity":"SSR","name":"目白光明","title":"[春日今至]","ja":"メジロブライト[春、来たれり]","en":"Mejiro Bright","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2025-03-11"},
+  {"id":30245,"type":"power","rarity":"SSR","name":"伏特加","title":"[Ballroom Tempest]","ja":"ウオッカ[Ballroom Tempest]","en":"Vodka","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2025-03-31"},
+  {"id":30248,"type":"wisdom","rarity":"SSR","name":"謀勇兼備","title":"[純潔的白妙櫻]","ja":"デアリングタクト[無垢の白妙]","en":"Daring Tact","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2025-04-10"},
+  {"id":30249,"type":"guts","rarity":"SSR","name":"創升","title":"[聯繫吧！遊行節奏♪]","ja":"トランセンド[繋がれパレード・ノーツ♪]","en":"Transcend","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2025-04-30"},
+  {"id":30250,"type":"power","rarity":"SSR","name":"迷人景致","title":"[Luz de ensueño]","ja":"ブエナビスタ[Luz de ensueño]","en":"Buena Vista","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2025-04-30"},
+  {"id":30251,"type":"guts","rarity":"SSR","name":"希望城市","title":"[約定的glitter]","ja":"エスポワールシチー[約束のglitter]","en":"Espoir City","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":40,"release":"2025-04-30"},
+  {"id":30252,"type":"guts","rarity":"SSR","name":"無聲鈴鹿","title":"[My Beloved Scenery]","ja":"サイレンススズカ[My Beloved Scenery]","en":"Silence Suzuka","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":30,"release":"2025-05-12"},
+  {"id":30254,"type":"wisdom","rarity":"SSR","name":"勇敢之心","title":"[Blooming Buds]","ja":"デアリングハート[Blooming Buds]","en":"Daring Heart","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2025-05-30"},
+  {"id":30255,"type":"wisdom","rarity":"SSR","name":"空中彌賽亞","title":"[終將茂盛的新芽]","ja":"エアメサイア[いつか深まる若草]","en":"Air Messiah","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2025-05-30"},
+  {"id":30256,"type":"power","rarity":"SSR","name":"玉藻十字","title":"[宛如白色閃電]","ja":"タマモクロス[白き稲妻の如く]","en":"Tamamo Cross","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":30,"release":"2025-06-27"},
+  {"id":30257,"type":"other","rarity":"SSR","name":"塔可拜茵","title":"[本能有在咆哮嗎！？]","ja":"タッカーブライン[本能は吼えているか！？]","en":"Tucker Bryne","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":30,"release":"2025-06-27","kind":"friend","uniqNote":"固有：與此卡一起訓練的其他支援卡，下一回合得意率 +60（不加在自己身上，未計入）"},
+  {"id":30258,"type":"stamina","rarity":"SSR","name":"目白雷恩","title":"[眼燃鬥志胸懷對勝利的渴望]","ja":"メジロライアン[瞳に闘志を胸に勝利の渇望を]","en":"Mejiro Ryan","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":30,"release":"2025-07-11"},
+  {"id":30261,"type":"wisdom","rarity":"SSR","name":"凱旋芭蕾","title":"[水面的首席舞者]","ja":"ウインバリアシオン[水面のプリンシパル]","en":"Win Variation","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":30,"release":"2025-07-31"},
+  {"id":30262,"type":"stamina","rarity":"SSR","name":"大鳴大放","title":"[Tranquillo]","ja":"ドゥラメンテ[Tranquillo]","en":"Duramente","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":30,"release":"2025-07-31"},
+  {"id":30263,"type":"power","rarity":"SSR","name":"比布魯斯","title":"[帶著最甜美的笑容出發～♪]","ja":"ヴィブロス[極上スマイルはっし～ん♪]","en":"Vivlos","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2025-07-31"},
+  {"id":30264,"type":"guts","rarity":"SSR","name":"黃金旅程","title":"[隨心所欲的流星]","ja":"ステイゴールド[気まぐれ渡り星]","en":"Stay Gold","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":1,"release":"2025-08-24"},
+  {"id":30266,"type":"wisdom","rarity":"SSR","name":"時代創世","title":"[在前方的未來]","ja":"クロノジェネシス[この先の未来で]","en":"Chrono Genesis","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":40,"release":"2025-08-24"},
+  {"id":30268,"type":"wisdom","rarity":"SSR","name":"杜蘭達爾","title":"[今宵為了主君]","ja":"デュランダル[今宵、我が君のために]","en":"Durandal","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":1,"release":"2025-08-29"},
+  {"id":30270,"type":"guts","rarity":"SSR","name":"第一紅寶","title":"[Inseparable]","ja":"ダイイチルビー[Inseparable]","en":"Daiichi Ruby","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":1,"release":"2025-09-09"},
+  {"id":30271,"type":"guts","rarity":"SSR","name":"富士奇石","title":"[壇上より魔法を込めて]","ja":"フジキセキ[壇上より魔法を込めて]","en":"Fuji Kiseki","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":1,"release":"2025-09-29"},
+  {"id":30273,"type":"power","rarity":"SSR","name":"島川喬登","title":"[All-Out Brilliance]","ja":"トーセンジョーダン[All-Out Brilliance]","en":"Tosen Jordan","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":1,"release":"2025-09-29"},
+  {"id":30274,"type":"stamina","rarity":"SSR","name":"機伶金花","title":"[決意のフローラ]","ja":"カレンブーケドール[決意のフローラ]","en":"Curren Bouquetd'or","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":0,"release":"2025-10-10"},
+  {"id":30276,"type":"other","rarity":"SSR","name":"保科健子","title":"[ゆるり、ゆこま旅館]","ja":"保科健子[ゆるり、ゆこま旅館]","en":"Kiyoko Hoshina","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":0,"release":"2025-10-29","kind":"friend"},
+  {"id":30277,"type":"power","rarity":"SSR","name":"美浦波旁","title":"[無機の闘志]","ja":"ミホノブルボン[無機の闘志]","en":"Mihono Bourbon","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":0,"release":"2025-11-10"},
+  {"id":30278,"type":"stamina","rarity":"SSR","name":"黃金船","title":"[激録！爆走トナカイ事件]","ja":"ゴールドシップ[激録！爆走トナカイ事件]","en":"Gold Ship","rates":[10,10,10,40,80],"uniq":0,"uniqLevel":0,"release":"2025-11-28"},
+  {"id":30279,"type":"stamina","rarity":"SSR","name":"超常駿驥","title":"[ぬくもりのノエル]","ja":"フェノーメノ[ぬくもりのノエル]","en":"Fenomeno","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2025-11-28"},
+  {"id":30280,"type":"stamina","rarity":"SSR","name":"黃金巨匠","title":"[黄金の夢に溺れよ]","ja":"オルフェーヴル[黄金の夢に溺れよ]","en":"Orfevre","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":0,"release":"2025-11-28"},
+  {"id":30281,"type":"stamina","rarity":"SSR","name":"稻荷一","title":"[故郷に錦を飾るんでい！]","ja":"イナリワン[故郷に錦を飾るんでい！]","en":"Inari One","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2025-12-11"},
+  {"id":30283,"type":"power","rarity":"SSR","name":"美妙姿勢","title":"[ゆかし、きらめきの旅路]","ja":"ファインモーション[ゆかし、きらめきの旅路]","en":"Fine Motion","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":0,"release":"2025-12-26"},
+  {"id":30284,"type":"guts","rarity":"SSR","name":"泡泡糖小子","title":"[琴線弾きて、風光る]","ja":"バブルガムフェロー[琴線弾きて、風光る]","en":"Bubble Gum Fellow","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":0,"release":"2025-12-26"},
+  {"id":30285,"type":"guts","rarity":"SSR","name":"帝王光輝","title":"[私のためのショッピング]","ja":"キングヘイロー[私のためのショッピング]","en":"King Halo","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-01-08"},
+  {"id":30287,"type":"power","rarity":"SSR","name":"新宇宙","title":"[星跨ぐメッセージ]","ja":"ネオユニヴァース[星跨ぐメッセージ]","en":"Neo Universe","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":0,"release":"2026-01-30"},
+  {"id":30288,"type":"wisdom","rarity":"SSR","name":"無聲鈴鹿","title":"[ギュッとしてマイフレンド]","ja":"サイレンススズカ[ギュッとしてマイフレンド]","en":"Silence Suzuka","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-01-30"},
+  {"id":30289,"type":"wisdom","rarity":"SSR","name":"フォーエバーヤング","title":"[Innovator]","ja":"フォーエバーヤング[Innovator]","en":"Forever Young","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":0,"release":"2026-02-24"},
+  {"id":30290,"type":"other","rarity":"SSR","name":"カジノドライヴ","title":"[American Dream]","ja":"カジノドライヴ[American Dream]","en":"Casino Drive","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":0,"release":"2026-02-24","kind":"friend"},
+  {"id":30293,"type":"guts","rarity":"SSR","name":"謀勇兼備","title":"[白に至る純真]","ja":"デアリングタクト[白に至る純真]","en":"Daring Tact","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-03-30"},
+  {"id":30294,"type":"guts","rarity":"SSR","name":"勇敢之心","title":"[白に至る覚悟]","ja":"デアリングハート[白に至る覚悟]","en":"Daring Heart","rates":[10,10,10,40,80],"uniq":0,"uniqLevel":0,"release":"2026-03-30"},
+  {"id":30295,"type":"power","rarity":"SSR","name":"機伶金花","title":"[花ども集いて束となる]","ja":"カレンブーケドール[花ども集いて束となる]","en":"Curren Bouquetd'or","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":0,"release":"2026-03-30"},
+  {"id":30296,"type":"guts","rarity":"SSR","name":"奧斯頓真弓","title":"[単焦点でつかまえて]","ja":"アストンマーチャン[単焦点でつかまえて]","en":"Aston Machan","rates":[10,10,10,60,100],"uniq":0,"uniqLevel":0,"release":"2026-04-10"},
+  {"id":30297,"type":"power","rarity":"SSR","name":"愛麗數碼","title":"[全てに挑む勇ましき者]","ja":"アグネスデジタル[全てに挑む勇ましき者]","en":"Agnes Digital","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-04-30"},
+  {"id":30299,"type":"guts","rarity":"SSR","name":"愛麗速子","title":"[無辺際ラボラトリィ]","ja":"アグネスタキオン[無辺際ラボラトリィ]","en":"Agnes Tachyon","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-04-30"},
+  {"id":30300,"type":"stamina","rarity":"SSR","name":"櫻花千代王","title":"[賑やかな未来を乗せて走れ！]","ja":"サクラチヨノオー[賑やかな未来を乗せて走れ！]","en":"Sakura Chiyono O","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":0,"release":"2026-05-11"},
+  {"id":30301,"type":"power","rarity":"SSR","name":"放聲歡呼","title":"[スマイル・エバーアフター]","ja":"グランアレグリア[スマイル・エバーアフター]","en":"Gran Alegria","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-05-29"},
+  {"id":30303,"type":"stamina","rarity":"SSR","name":"疾風裝束","title":"[『ずーっと一緒、だぞー！』]","ja":"ブラストワンピース[『ずーっと一緒、だぞー！』]","en":"Blast Onepiece","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":0,"release":"2026-05-29"},
+  {"id":30304,"type":"stamina","rarity":"SSR","name":"名將怒濤","title":"[その執念は怒濤が如く]","ja":"メイショウドトウ[その執念は怒濤が如く]","en":"Meisho Doto","rates":[42,48,54,60,120],"uniq":0,"uniqLevel":0,"release":"2026-06-29"},
+  {"id":30305,"type":"other","rarity":"SSR","name":"駿川手綱","title":"[一杯のノスタルジア]","ja":"駿川たづな[一杯のノスタルジア]","en":"Tazuna Hayakawa","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":0,"release":"2026-06-29","kind":"friend"},
+  {"id":30306,"type":"wisdom","rarity":"SSR","name":"優秀素質","title":"[両手いっぱい、小倉愛]","ja":"ナイスネイチャ[両手いっぱい、小倉愛]","en":"Nice Nature","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-07-10"},
+  {"id":30307,"type":"stamina","rarity":"SSR","name":"キセキ","title":"[巻頭カラーの夏]","ja":"キセキ[巻頭カラーの夏]","en":"Kiseki","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":0,"release":"2026-07-30"},
+  {"id":30308,"type":"guts","rarity":"SSR","name":"杏目","title":"[夏空チルタイム]","ja":"アーモンドアイ[夏空チルタイム]","en":"Almond Eye","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":0,"release":"2026-07-30"},
+  {"id":30309,"type":"wisdom","rarity":"SSR","name":"房一潘朵拉","title":"[天才的ガチエモSUMMER!!]","ja":"フサイチパンドラ[天才的ガチエモSUMMER!!]","en":"Fusaichi Pandora","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-07-30"},
+  {"id":30310,"type":"wisdom","rarity":"SSR","name":"赤紅渴望","title":"[ガブッと、笑顔に]","ja":"レッドディザイア[ガブッと、笑顔に]","en":"Red Desire","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-08-12"},
+  {"id":30313,"type":"stamina","rarity":"SSR","name":"ルーラーシップ","title":"[Endless Game]","ja":"ルーラーシップ[Endless Game]","en":"Rulership","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":0,"release":"2026-08-24"},
+  {"id":30314,"type":"power","rarity":"SSR","name":"春烏菈菈","title":"[わたしときみの交換こ♪]","ja":"ハルウララ[わたしときみの交換こ♪]","en":"Haru Urara","rates":[80,80,80,80,80],"uniq":0,"uniqLevel":0,"release":"2026-08-31"},
+  {"id":30315,"type":"guts","rarity":"SSR","name":"微光飛駒","title":"[ちょいワルヒーロー、見参！]","ja":"ビコーペガサス[ちょいワルヒーロー、見参！]","en":"Biko Pegasus","rates":[60,70,80,90,100],"uniq":0,"uniqLevel":0,"release":"2026-08-31"},
+  {"id":30316,"type":"guts","rarity":"SSR","name":"サムソンビッグ","title":"[世界一小さなビッグバン]","ja":"サムソンビッグ[世界一小さなビッグバン]","en":"Samson Big","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-08-31"},
+  {"id":30318,"type":"guts","rarity":"SSR","name":"米浴","title":"[めぐるぐるぐるトレセン日和]","ja":"ライスシャワー[めぐるぐるぐるトレセン日和]","en":"Rice Shower","rates":[20,25,30,35,35],"uniq":0,"uniqLevel":0,"release":"2026-09-27"},
+  {"id":30319,"type":"wisdom","rarity":"SSR","name":"成田白仁","title":"[晩餐]","ja":"ナリタブライアン[晩餐]","en":"Narita Brian","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-09-30"},
+  {"id":30320,"type":"wisdom","rarity":"SSR","name":"愛慕律動","title":"[冷凜なるビスクドール]","ja":"アドマイヤグルーヴ[冷凜なるビスクドール]","en":"Admire Groove","rates":[100,100,100,100,100],"uniq":0,"uniqLevel":0,"release":"2026-09-30"},
+  {"id":30321,"type":"power","rarity":"SSR","name":"大鳴大放","title":"[“最強”なる眷属]","ja":"ドゥラメンテ[“最強”なる眷属]","en":"Duramente","rates":[35,40,45,50,50],"uniq":0,"uniqLevel":0,"release":"2026-09-30"},
+  {"id":30322,"type":"power","rarity":"SSR","name":"重砲","title":"[Time of Departure]","ja":"マヤノトップガン[Time of Departure]","en":"Mayano Top Gun","rates":[10,10,10,60,120],"uniq":0,"uniqLevel":0,"release":"2026-10-26"},
+  {"id":30323,"type":"other","rarity":"SSR","name":"吾妻","title":"[いとどめでたき、まつりかな]","ja":"吾妻[いとどめでたき、まつりかな]","en":"Azuma","rates":[0,0,0,0,0],"uniq":0,"uniqLevel":0,"release":"2026-10-26","kind":"friend"},
+  {"id":30324,"type":"stamina","rarity":"SSR","name":"無需理由","title":"[馳せて奪うは映山紅]","ja":"ノーリーズン[馳せて奪うは映山紅]","en":"No Reason","rates":[50,53,57,61,65],"uniq":0,"uniqLevel":0,"release":"2026-11-10"},
+  {"id":30325,"type":"guts","rarity":"SSR","name":"緞通烈焰","title":"[繋がる笑顔、ノエルの記憶]","ja":"ダンツフレーム[繋がる笑顔、ノエルの記憶]","en":"Dantsu Flame","rates":[50,57,65,72,80],"uniq":0,"uniqLevel":0,"release":"2026-11-30"}
+];
 
-      state.cards.forEach((card, idx) => {
-        const div = document.createElement('div');
-        div.className = 'p-3 bg-slate-50 rounded-xl border border-slate-200/70 flex flex-col sm:flex-row items-center gap-2.5';
-        div.innerHTML = `
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <span class="text-xs font-bold text-slate-400 w-5">#${idx + 1}</span>
-            <select class="card-type-select text-xs font-semibold px-2 py-1 rounded-lg border border-slate-300 bg-white" data-index="${idx}">
-              <option value="speed" ${card.type === 'speed' ? 'selected' : ''}>速度</option>
-              <option value="stamina" ${card.type === 'stamina' ? 'selected' : ''}>持久力</option>
-              <option value="power" ${card.type === 'power' ? 'selected' : ''}>力量</option>
-              <option value="guts" ${card.type === 'guts' ? 'selected' : ''}>根性</option>
-              <option value="wisdom" ${card.type === 'wisdom' ? 'selected' : ''}>智力</option>
-            </select>
-          </div>
+var CARDS = SPEED_CARDS.map(function(c){
+  return {id:c.id,type:'speed',rarity:'SSR',name:c.name,title:c.title,ja:c.ja,en:c.en,
+          rates:c.rates,uniq:c.uniq,uniqLevel:30,release:c.release};
+}).concat(EXTRA_CARDS);
 
-          <div class="flex-1 w-full flex items-center gap-2.5">
-            <span class="text-xs text-slate-500 font-medium whitespace-nowrap">得意率:</span>
-            <input type="range" min="0" max="150" step="1" value="${card.base}" class="card-slider flex-1 h-1.5 bg-slate-200 rounded-lg cursor-pointer" data-index="${idx}">
-            <input type="number" min="0" max="300" value="${card.base}" class="card-num w-14 text-center text-xs font-bold border border-slate-200 rounded-lg py-1 bg-white" data-index="${idx}">
-            
-            <!-- 上回合與友人同行訓練 (+60) -->
-            <label class="card-friend-label flex items-center gap-1 text-xs select-none bg-white px-2 py-1 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 transition-all shrink-0" data-index="${idx}" title="上回合與友人一同訓練 (+60 得意率)">
-              <input type="checkbox" class="card-friend-checkbox rounded text-blue-600 focus:ring-0 w-3.5 h-3.5" data-index="${idx}" ${card.withFriend ? 'checked' : ''}>
-              <span class="text-slate-600 font-medium text-[11px] whitespace-nowrap">友人同行 <span class="text-blue-600 font-bold">+60</span></span>
-            </label>
-          </div>
+// 無人島劇本期間限定：隱藏實裝日 >= 2025-10-29 的支援卡（含東海帝皇[天才的ユートピア]與同日實裝的卡）。
+// 資料本身保留在 CARDS，只做顯示過濾；之後要調整範圍改這個常數即可。
+var CARD_RELEASE_CUTOFF = '2025-10-29';
+var VISIBLE_CARDS = CARDS.filter(function(c){
+  return c.type !== 'other' && c.release < CARD_RELEASE_CUTOFF;
+});
+(function syncVisibleCardCounts(){
+  var ssr = VISIBLE_CARDS.filter(function(c){ return c.rarity === 'SSR'; }).length;
+  var sr = VISIBLE_CARDS.filter(function(c){ return c.rarity === 'SR'; }).length;
+  var badge = document.getElementById('cards-summary-badge');
+  if(badge) badge.textContent = '可搜尋選卡（SSR ' + ssr + ' 張＋SR ' + sr + ' 張）';
+  var count = document.getElementById('cp-count');
+  if(count) count.textContent = VISIBLE_CARDS.filter(function(c){ return c.type === 'speed'; }).length + ' 張卡';
+})();
 
-          <div class="w-full sm:w-44 text-right flex justify-between sm:justify-end items-center gap-2 text-xs">
-            <span class="text-slate-400 text-[11px]" id="card-formula-${idx}">實效: 65</span>
-            <span class="font-extrabold text-blue-600 font-mono text-sm" id="card-prob-${idx}">26.8%</span>
-          </div>
-        `;
-        container.appendChild(div);
-      });
+var TYPE_LABEL = {speed:'速度',stamina:'耐力',power:'力量',guts:'根性',wisdom:'智力',other:'其他'};
+function cardTypeLabel(c){
+  if(c.type === 'other') return c.kind === 'group' ? '團體' : '友人';
+  return TYPE_LABEL[c.type];
+}
+function findCard(id){
+  for(var i = 0; i < CARDS.length; i++){
+    if(CARDS[i].id === id) return CARDS[i];
+  }
+  return null;
+}
+function cardDisplayName(c){ return c.name + ' ' + c.title; }
+function searchCards(type, q, rarity){
+  q = (q || '').trim().toLowerCase();
+  return VISIBLE_CARDS.filter(function(c){
+    if(c.type !== type) return false;
+    if(rarity && rarity !== 'all' && c.rarity !== rarity) return false;
+    if(!q) return true;
+    return (c.name + c.title).toLowerCase().indexOf(q) !== -1 ||
+           c.ja.toLowerCase().indexOf(q) !== -1 ||
+           c.en.toLowerCase().indexOf(q) !== -1;
+  });
+}
+function lbLevel(c, lb){
+  return (c.rarity === 'SSR' ? 30 : 25) + lb * 5;
+}
+function uniqUnlocked(c, lb){
+  return c.uniq > 0 && lbLevel(c, lb) >= Math.max(c.uniqLevel || 0, 1);
+}
+function uniqEffective(c, lb, include){
+  if(!uniqUnlocked(c, lb)) return 0;
+  // 無條件固有一律自動計入；條件型（如羈絆 80 以上）才看勾選
+  return (!c.uniqCond || include) ? c.uniq : 0;
+}
 
-      // 綁定卡片輸入監聽
-      container.querySelectorAll('.card-type-select').forEach(el => {
-        el.addEventListener('change', (e) => {
-          state.cards[e.target.dataset.index].type = e.target.value;
-          update();
-        });
-      });
+var state = {
+  outingBonus: 0,
+  friendHitBonus: false,
+  islandBonus: false,
+  facilities: {speed:0, stamina:0, power:0, guts:0, wisdom:0},
+  cards: [
+    {type:'speed',  base:65, withFriend:false, cardId:null, lb:4, includeUniq:true},
+    {type:'speed',  base:65, withFriend:false, cardId:null, lb:4, includeUniq:true},
+    {type:'power',  base:65, withFriend:false, cardId:null, lb:4, includeUniq:true},
+    {type:'wisdom', base:65, withFriend:false, cardId:null, lb:4, includeUniq:true},
+    {type:'wisdom', base:65, withFriend:false, cardId:null, lb:4, includeUniq:true}
+  ]
+};
 
-      container.querySelectorAll('.card-slider').forEach(el => {
-        el.addEventListener('input', (e) => {
-          const idx = e.target.dataset.index;
-          const val = parseInt(e.target.value, 10);
-          state.cards[idx].base = val;
-          container.querySelector(`.card-num[data-index="${idx}"]`).value = val;
-          update();
-        });
-      });
+function getFacilityBonus(lv){
+  if(lv >= 5) return 80;
+  if(lv === 4) return 50;
+  if(lv === 3) return 20;
+  return 0;
+}
 
-      container.querySelectorAll('.card-num').forEach(el => {
-        el.addEventListener('input', (e) => {
-          const idx = e.target.dataset.index;
-          let val = parseInt(e.target.value, 10) || 0;
-          if (val < 0) val = 0;
-          state.cards[idx].base = val;
-          container.querySelector(`.card-slider[data-index="${idx}"]`).value = Math.min(val, 150);
-          update();
-        });
-      });
+function syncCardControls(idx){
+  var card = state.cards[idx];
+  var typeSel = document.querySelector('.card-type-select[data-index="' + idx + '"]');
+  var slider = document.querySelector('.card-slider[data-index="' + idx + '"]');
+  var num = document.querySelector('.card-num[data-index="' + idx + '"]');
+  var lbSel = document.querySelector('.picker-lb[data-index="' + idx + '"]');
+  if(typeSel) typeSel.value = card.type;
+  if(slider) slider.value = Math.min(card.base, 150);
+  if(num) num.value = card.base;
+  if(lbSel) lbSel.value = String(card.lb);
+}
 
-      container.querySelectorAll('.card-friend-checkbox').forEach(el => {
-        el.addEventListener('change', (e) => {
-          const idx = e.target.dataset.index;
-          state.cards[idx].withFriend = e.target.checked;
-          update();
-        });
-      });
-    }
+function renderCardNote(idx){
+  var note = document.getElementById('card-note-' + idx);
+  if(!note) return;
+  var card = state.cards[idx];
+  var picked = card.cardId ? findCard(card.cardId) : null;
+  // 只有條件型固有才需要使用者決定是否計入，其餘不顯示任何說明
+  if(!picked || !(picked.uniq > 0) || !picked.uniqCond){
+    note.hidden = true;
+    note.innerHTML = '';
+    note.dataset.key = '';
+    return;
+  }
+  var key = [picked.id, card.lb, card.includeUniq].join('|');
+  if(note.dataset.key === key && !note.hidden) return;
+  note.dataset.key = key;
+  var condText = picked.uniqCond === 'bond80' ? '羈絆 80 以上' : picked.uniqCond;
+  if(!uniqUnlocked(picked, card.lb)) condText += '・Lv' + picked.uniqLevel + ' 解鎖';
+  var toggleText = '計入固有 +' + picked.uniq + '（' + condText + '）';
+  note.innerHTML = '<label class="uniq-toggle"><input type="checkbox" class="uniq-checkbox" data-index="' + idx + '"' +
+    ' aria-label="' + escHtml(toggleText) + '"' + (card.includeUniq ? ' checked' : '') + '>' + escHtml(toggleText) + '</label>';
+  note.hidden = false;
+}
+function applyCard(idx, picked, lb){
+  var card = state.cards[idx];
+  if(card.cardId !== picked.id) card.includeUniq = true;
+  card.cardId = picked.id;
+  card.lb = lb;
+  card.type = picked.type;
+  card.base = picked.rates[lb] + uniqEffective(picked, lb, card.includeUniq);
+  renderPickerButton(idx);
+  syncCardControls(idx);
+  renderCardNote(idx);
+  update();
+}
 
-    // 動態規劃 Poisson Binomial 計算
-    function calculatePoissonBinomial(probs) {
-      const n = probs.length;
-      let dp = new Array(n + 1).fill(0);
-      dp[0] = 1;
+function escHtml(t){
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function cardIconSrc(c){ return 'assets/cards/' + c.id + '.webp'; }
 
-      for (let i = 0; i < n; i++) {
-        const p = probs[i];
-        const next = new Array(n + 1).fill(0);
-        for (let k = 0; k <= i + 1; k++) {
-          const notChoose = dp[k] * (1 - p);
-          const choose = k > 0 ? dp[k - 1] * p : 0;
-          next[k] = notChoose + choose;
-        }
-        dp = next;
-      }
-      return dp;
-    }
+function renderPickerButton(idx){
+  var btn = document.querySelector('.picker-open[data-index="' + idx + '"]');
+  if(!btn) return;
+  var card = state.cards[idx];
+  var picked = card.cardId ? findCard(card.cardId) : null;
+  if(picked){
+    btn.classList.remove('empty');
+    btn.innerHTML =
+      '<img class="thumb" src="' + cardIconSrc(picked) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      '<span class="pname"><span class="n">' + escHtml(picked.name) + '</span>' +
+      '<span class="t">' + escHtml(picked.title) + '・' + cardTypeLabel(picked) + ' ' + picked.rarity + '</span></span>' +
+      '<svg class="chev2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+  } else {
+    btn.classList.add('empty');
+    btn.innerHTML =
+      '<span class="thumb thumb-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4 3 2.6L16 12l3 3"/></svg></span>' +
+      '<span class="pname"><span class="n">點此選卡</span>' +
+      '<span class="t">SSR＋SR 共 ' + VISIBLE_CARDS.length + ' 張</span></span>' +
+      '<svg class="chev2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+  }
+}
 
-    // 處理外出、島訓與單卡友人同行勾選框的連動與鎖定
-    function syncMutualExclusion() {
-      const isOuting = state.outingBonus > 0;
-      const isIsland = state.islandBonus;
-      const chkFriend = document.getElementById('check-friend-hit');
-      const chkIsland = document.getElementById('check-island');
-      const lblFriend = document.getElementById('label-friend-hit');
-      const lblIsland = document.getElementById('label-island');
-      const hint = document.getElementById('training-disabled-hint');
+/* 選擇支援卡彈窗 */
+var cpSlot = 0;
+var cpType = 'speed';
+var cpRarity = 'all';
+var CP_TYPE_LABEL = {speed:'速度', stamina:'耐力', power:'力量', guts:'根性', wisdom:'智力'};
 
-      // 1. 上回合外出：停用訓練狀態
-      if (isOuting) {
-        chkFriend.checked = false;
-        chkIsland.checked = false;
-        chkFriend.disabled = true;
-        chkIsland.disabled = true;
-        state.friendHitBonus = false;
-        state.islandBonus = false;
+function renderCpGrid(){
+  var grid = document.getElementById('cp-grid');
+  var countEl = document.getElementById('cp-count');
+  var q = document.getElementById('cp-search').value;
+  var matches = searchCards(cpType, q, cpRarity).sort(function(a, b){
+    if(a.rarity !== b.rarity) return a.rarity === 'SSR' ? -1 : 1;
+    return a.release < b.release ? 1 : (a.release > b.release ? -1 : b.id - a.id);
+  });
+  countEl.textContent = matches.length + ' 張卡';
+  if(matches.length === 0){
+    grid.innerHTML = '<div class="cp-empty">找不到符合的「' + CP_TYPE_LABEL[cpType] + (cpRarity === 'all' ? '' : ' ' + cpRarity) + '」支援卡<br>換個關鍵字試試（中文／日文／英文都可以）</div>';
+    return;
+  }
+  var selectedId = state.cards[cpSlot].cardId;
+  grid.innerHTML = matches.map(function(c){
+    var sel = c.id === selectedId;
+    var rarityClass = c.rarity === 'SSR' ? 'cp-ssr' : 'cp-sr';
+    return '<button type="button" class="cp-tile' + (sel ? ' selected' : '') + '" data-card-id="' + c.id + '" aria-pressed="' + sel + '">' +
+      (sel ? '<span class="sel-badge">已選</span>' : '') +
+      '<span class="cp-thumb ' + c.rarity.toLowerCase() + '" data-initial="' + escHtml(c.name.charAt(0)) + '">' +
+        '<img src="' + cardIconSrc(c) + '" alt="' + escHtml(c.name) + '" loading="lazy" onerror="this.style.display=\'none\'">' +
+      '</span>' +
+      '<span class="cp-name">' + escHtml(c.name) + '</span>' +
+      '<span class="cp-title">' + escHtml(c.title) + '</span>' +
+      '<span class="cp-meta"><span class="' + rarityClass + '">' + c.rarity + '</span>' +
+      '<span class="cp-type-badge" data-type="' + c.type + '">' + cardTypeLabel(c) + '</span></span>' +
+    '</button>';
+  }).join('');
+}
 
-        lblFriend.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-        lblIsland.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-        hint.classList.remove('hidden');
-      } else {
-        chkFriend.disabled = false;
-        chkIsland.disabled = false;
-        lblFriend.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-        lblIsland.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-        hint.classList.add('hidden');
-      }
+function openCardPicker(idx){
+  cpSlot = idx;
+  var picked = state.cards[idx].cardId ? findCard(state.cards[idx].cardId) : null;
+  cpType = (picked && CP_TYPE_LABEL[picked.type]) ? picked.type
+    : (CP_TYPE_LABEL[state.cards[idx].type] ? state.cards[idx].type : 'speed');
+  cpRarity = 'all';
+  document.querySelectorAll('.cp-rarity-btn').forEach(function(b){
+    var on = b.dataset.rarity === 'all';
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.getElementById('cp-search').value = '';
+  document.querySelectorAll('.cp-tab').forEach(function(t){
+    var on = t.dataset.type === cpType;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  renderCpGrid();
+  document.getElementById('cp-grid').scrollTop = 0;
+  document.getElementById('cp-backdrop').hidden = false;
+  document.body.classList.add('cp-lock');
+}
 
-      // 2. 當有「島訓」或「外出」時，禁止點選各卡的「友人同行 (+60)」
-      const disableCardFriend = isOuting || state.islandBonus;
-      document.querySelectorAll('.card-friend-checkbox').forEach(cb => {
-        const idx = cb.dataset.index;
-        const lbl = document.querySelector(`.card-friend-label[data-index="${idx}"]`);
-        if (disableCardFriend) {
-          cb.checked = false;
-          cb.disabled = true;
-          state.cards[idx].withFriend = false;
-          if (lbl) lbl.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-        } else {
-          cb.disabled = false;
-          if (lbl) lbl.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
-        }
-      });
-    }
+function closeCardPicker(){
+  document.getElementById('cp-backdrop').hidden = true;
+  document.body.classList.remove('cp-lock');
+}
 
-    function update() {
-      syncMutualExclusion();
-
-      let generalBonus = state.outingBonus;
-      if (!state.outingBonus) {
-        if (state.friendHitBonus) generalBonus += 20;
-        if (state.islandBonus) generalBonus += 60;
-      }
-
-      document.getElementById('total-extra-badge').textContent = `+${generalBonus}`;
-
-      // 各卡實效計算
-      const probs = [];
-      state.cards.forEach((card, idx) => {
-        const facLv = state.facilities[card.type] || 0;
-        const facBonus = getFacilityBonus(facLv);
-        // 單卡友人同行加成 (+60)
-        const cardFriendBonus = (!state.outingBonus && !state.islandBonus && card.withFriend) ? 60 : 0;
-        const totalBonus = facBonus + generalBonus + cardFriendBonus;
-        const effectiveRate = card.base + totalBonus;
-        const prob = (100 + effectiveRate) / (550 + effectiveRate);
-        probs.push(prob);
-
-        const formulaEl = document.getElementById(`card-formula-${idx}`);
-        const probEl = document.getElementById(`card-prob-${idx}`);
-        if (formulaEl && probEl) {
-          formulaEl.textContent = `實效: ${effectiveRate} (+${totalBonus})`;
-          probEl.textContent = `${(prob * 100).toFixed(1)}%`;
-        }
-      });
-
-      const dist = calculatePoissonBinomial(probs);
-
-      // 期望值與 ≥3 人機率
-      const ev = probs.reduce((a, b) => a + b, 0);
-      const ge3 = (dist.slice(3).reduce((a, b) => a + b, 0) * 100).toFixed(2);
-
-      document.getElementById('stat-ev').textContent = `${ev.toFixed(2)} 人`;
-      document.getElementById('stat-ge3').textContent = `${ge3}%`;
-
-      // 渲染 0~5 人機率長條圖（以 100% 為上限）
-      const barContainer = document.getElementById('prob-bars');
-      barContainer.innerHTML = '';
-
-      for (let k = 0; k <= 5; k++) {
-        const p = dist[k];
-        const pPct = (p * 100).toFixed(2);
-        const widthPct = Math.min(Math.max(p * 100, 0), 100);
-
-        let barColor = 'bg-slate-300';
-        let textColor = 'text-slate-700';
-        if (k >= 3) {
-          barColor = 'bg-gradient-to-r from-purple-500 to-indigo-600';
-          textColor = 'text-purple-700 font-bold';
-        } else if (k === 2) {
-          barColor = 'bg-blue-500';
-          textColor = 'text-blue-700 font-bold';
-        }
-
-        const row = document.createElement('div');
-        row.className = 'space-y-1';
-        row.innerHTML = `
-          <div class="flex justify-between text-xs font-semibold">
-            <span class="flex items-center gap-1.5 ${textColor}">
-              <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] bg-slate-100">${k}</span>
-              同時 ${k} 人亮彩
-            </span>
-            <span class="font-mono ${textColor}">${pPct}%</span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
-            <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
-          </div>
-        `;
-        barContainer.appendChild(row);
-      }
-    }
-
-    // 外出按鈕點擊
-    document.querySelectorAll('.outing-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.outing-btn').forEach(b => {
-          b.className = 'outing-btn py-2 px-2 rounded-lg font-medium border text-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-100';
-        });
-        const target = e.currentTarget;
-        target.className = 'outing-btn py-2 px-2 rounded-lg font-medium border text-center transition-all bg-white border-blue-500 text-blue-600 shadow-sm';
-        state.outingBonus = parseInt(target.dataset.val, 10);
-        update();
-      });
+function initCardPicker(){
+  document.getElementById('cp-close').addEventListener('click', closeCardPicker);
+  document.getElementById('cp-cancel').addEventListener('click', closeCardPicker);
+  document.getElementById('cp-backdrop').addEventListener('click', function(e){
+    if(e.target === e.currentTarget) closeCardPicker();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !document.getElementById('cp-backdrop').hidden) closeCardPicker();
+  });
+  document.getElementById('cp-search').addEventListener('input', renderCpGrid);
+  document.getElementById('cp-tabs').addEventListener('click', function(e){
+    var tab = e.target.closest('.cp-tab');
+    if(!tab) return;
+    cpType = tab.dataset.type;
+    document.querySelectorAll('.cp-tab').forEach(function(t){
+      var on = t === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    renderCpGrid();
+    document.getElementById('cp-grid').scrollTop = 0;
+  });
+  document.getElementById('cp-rarity').addEventListener('click', function(e){
+    var btn = e.target.closest('.cp-rarity-btn');
+    if(!btn) return;
+    cpRarity = btn.dataset.rarity;
+    document.querySelectorAll('.cp-rarity-btn').forEach(function(b){
+      var on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderCpGrid();
+    document.getElementById('cp-grid').scrollTop = 0;
+  });
+  document.getElementById('cp-grid').addEventListener('click', function(e){
+    var tile = e.target.closest('.cp-tile');
+    if(!tile) return;
+    var picked = findCard(+tile.dataset.cardId);
+    if(!picked) return;
+    applyCard(cpSlot, picked, state.cards[cpSlot].lb);
+    closeCardPicker();
+  });
+}
 
-    document.getElementById('check-friend-hit').addEventListener('change', (e) => {
-      state.friendHitBonus = e.target.checked;
+function initCardsUI(){
+  var container = document.getElementById('cards-container');
+  container.innerHTML = '';
+  state.cards.forEach(function(card, idx){
+    var div = document.createElement('div');
+    div.className = 'card-row';
+    var options = TYPES.map(function(t){
+      return '<option value="' + t.key + '"' + (card.type === t.key ? ' selected' : '') + '>' + t.label + '</option>';
+    }).join('') + '<option value="other"' + (card.type === 'other' ? ' selected' : '') + '>其他</option>';
+    var lbOptions = [0,1,2,3,4].map(function(lb){
+      return '<option value="' + lb + '"' + (card.lb === lb ? ' selected' : '') + '>' + lb + '凸</option>';
+    }).join('');
+    div.innerHTML =
+      '<div class="picker">' +
+        '<button type="button" class="picker-open empty" data-index="' + idx + '" aria-label="第 ' + (idx + 1) + ' 張選擇支援卡"></button>' +
+        '<select class="picker-lb" data-index="' + idx + '" aria-label="第 ' + (idx + 1) + ' 張突破數">' + lbOptions + '</select>' +
+        '<button type="button" class="picker-clear" data-index="' + idx + '">清除選卡</button>' +
+      '</div>' +
+      '<div class="card-note" id="card-note-' + idx + '" hidden></div>' +
+      '<div class="card-controls">' +
+      '<div class="card-head">' +
+        '<span class="card-idx">#' + (idx + 1) + '</span>' +
+        '<select class="card-type-select" data-index="' + idx + '" aria-label="第 ' + (idx + 1) + ' 張支援卡屬性">' + options + '</select>' +
+      '</div>' +
+      '<div class="card-mid">' +
+        '<span class="rate-label">得意率:</span>' +
+        '<input type="range" min="0" max="150" step="1" value="' + card.base + '" class="card-slider" data-index="' + idx + '" aria-label="第 ' + (idx + 1) + ' 張得意率滑桿">' +
+        '<input type="number" min="0" max="300" value="' + card.base + '" class="card-num" data-index="' + idx + '" aria-label="第 ' + (idx + 1) + ' 張得意率數值">' +
+        '<label class="card-friend-label" data-index="' + idx + '" title="上回合與友人一同訓練 (+60 得意率)">' +
+          '<input type="checkbox" class="card-friend-checkbox" data-index="' + idx + '"' + (card.withFriend ? ' checked' : '') + '>' +
+          '<span class="fl">友人同行 <b>+60</b></span>' +
+        '</label>' +
+      '</div>' +
+      '<div class="card-out">' +
+        '<span class="formula" id="card-formula-' + idx + '">實效: 65</span>' +
+        '<span class="prob" id="card-prob-' + idx + '">26.8%</span>' +
+      '</div>' +
+      '</div>';
+    container.appendChild(div);
+  });
+
+  container.querySelectorAll('.card-type-select').forEach(function(el){
+    el.addEventListener('change', function(e){
+      state.cards[+e.target.dataset.index].type = e.target.value;
       update();
     });
-
-    document.getElementById('check-island').addEventListener('change', (e) => {
-      state.islandBonus = e.target.checked;
+  });
+  container.querySelectorAll('.card-slider').forEach(function(el){
+    el.addEventListener('input', function(e){
+      var idx = +e.target.dataset.index;
+      var val = parseInt(e.target.value, 10);
+      state.cards[idx].base = val;
+      container.querySelector('.card-num[data-index="' + idx + '"]').value = val;
+      renderCardNote(idx);
       update();
     });
-
-    // 設施等級選擇
-    ['speed', 'stamina', 'power', 'guts', 'wisdom'].forEach(type => {
-      document.getElementById(`fac-${type}`).addEventListener('change', (e) => {
-        state.facilities[type] = parseInt(e.target.value, 10);
-        update();
-      });
+  });
+  container.querySelectorAll('.card-num').forEach(function(el){
+    el.addEventListener('input', function(e){
+      var idx = +e.target.dataset.index;
+      var val = parseInt(e.target.value, 10) || 0;
+      if(val < 0) val = 0;
+      state.cards[idx].base = val;
+      container.querySelector('.card-slider[data-index="' + idx + '"]').value = Math.min(val, 150);
+      renderCardNote(idx);
+      update();
     });
+  });
+  container.querySelectorAll('.card-friend-checkbox').forEach(function(el){
+    el.addEventListener('change', function(e){
+      state.cards[+e.target.dataset.index].withFriend = e.target.checked;
+      update();
+    });
+  });
+  container.querySelectorAll('.picker-open').forEach(function(el){
+    var idx = +el.dataset.index;
+    renderPickerButton(idx);
+    el.addEventListener('click', function(){ openCardPicker(idx); });
+  });
+  container.querySelectorAll('.picker-lb').forEach(function(el){
+    el.addEventListener('change', function(e){
+      var idx = +e.target.dataset.index;
+      var lb = parseInt(e.target.value, 10);
+      state.cards[idx].lb = lb;
+      var picked = state.cards[idx].cardId ? findCard(state.cards[idx].cardId) : null;
+      if(picked) applyCard(idx, picked, lb);
+    });
+  });
+  container.querySelectorAll('.picker-clear').forEach(function(el){
+    el.addEventListener('click', function(e){
+      var idx = +e.currentTarget.dataset.index;
+      state.cards[idx].cardId = null;
+      state.cards[idx].includeUniq = true;
+      renderPickerButton(idx);
+      renderCardNote(idx);
+    });
+  });
+  container.addEventListener('change', function(e){
+    if(!e.target.classList.contains('uniq-checkbox')) return;
+    var idx = +e.target.dataset.index;
+    state.cards[idx].includeUniq = e.target.checked;
+    var picked = state.cards[idx].cardId ? findCard(state.cards[idx].cardId) : null;
+    if(picked) applyCard(idx, picked, state.cards[idx].lb);
+  });
+}
 
-    // 啟動
-    initCardsUI();
+function initFacilitiesUI(){
+  var grid = document.getElementById('fac-grid');
+  var bonusByLv = [0,0,0,20,50,80];
+  TYPES.forEach(function(t){
+    var div = document.createElement('div');
+    div.className = 'fac ' + t.key;
+    var opts = bonusByLv.map(function(b, lv){
+      return '<option value="' + lv + '">Lv.' + lv + ' (+' + b + ')</option>';
+    }).join('');
+    div.innerHTML = '<span class="fname">' + t.label + '</span>' +
+      '<select id="fac-' + t.key + '" aria-label="' + t.label + '設施等級">' + opts + '</select>';
+    grid.appendChild(div);
+    div.querySelector('select').addEventListener('change', function(e){
+      state.facilities[t.key] = parseInt(e.target.value, 10);
+      update();
+    });
+  });
+}
+
+function calculatePoissonBinomial(probs){
+  var n = probs.length;
+  var dp = new Array(n + 1).fill(0);
+  dp[0] = 1;
+  for(var i = 0; i < n; i++){
+    var p = probs[i];
+    var next = new Array(n + 1).fill(0);
+    for(var k = 0; k <= i + 1; k++){
+      next[k] = dp[k] * (1 - p) + (k > 0 ? dp[k - 1] * p : 0);
+    }
+    dp = next;
+  }
+  return dp;
+}
+
+function syncMutualExclusion(){
+  var isOuting = state.outingBonus > 0;
+  var chkFriend = document.getElementById('check-friend-hit');
+  var chkIsland = document.getElementById('check-island');
+  var lblFriend = document.getElementById('label-friend-hit');
+  var lblIsland = document.getElementById('label-island');
+  var hint = document.getElementById('training-disabled-hint');
+
+  if(isOuting){
+    chkFriend.checked = false;
+    chkIsland.checked = false;
+    chkFriend.disabled = true;
+    chkIsland.disabled = true;
+    state.friendHitBonus = false;
+    state.islandBonus = false;
+    lblFriend.classList.add('disabled');
+    lblIsland.classList.add('disabled');
+    hint.hidden = false;
+  } else {
+    chkFriend.disabled = false;
+    chkIsland.disabled = false;
+    lblFriend.classList.remove('disabled');
+    lblIsland.classList.remove('disabled');
+    hint.hidden = true;
+  }
+
+  var disableCardFriend = isOuting || state.islandBonus;
+  document.querySelectorAll('.card-friend-checkbox').forEach(function(cb){
+    var idx = +cb.dataset.index;
+    var lbl = document.querySelector('.card-friend-label[data-index="' + idx + '"]');
+    if(disableCardFriend){
+      cb.checked = false;
+      cb.disabled = true;
+      state.cards[idx].withFriend = false;
+      if(lbl) lbl.classList.add('disabled');
+    } else {
+      cb.disabled = false;
+      if(lbl) lbl.classList.remove('disabled');
+    }
+  });
+}
+
+function update(){
+  syncMutualExclusion();
+
+  var generalBonus = state.outingBonus;
+  if(!state.outingBonus){
+    if(state.friendHitBonus) generalBonus += 20;
+    if(state.islandBonus) generalBonus += 60;
+  }
+  document.getElementById('total-extra-badge').textContent = '+' + generalBonus;
+
+  var probs = [];
+  state.cards.forEach(function(card, idx){
+    var facBonus = getFacilityBonus(state.facilities[card.type] || 0);
+    var cardFriendBonus = (!state.outingBonus && !state.islandBonus && card.withFriend) ? 60 : 0;
+    var totalBonus = facBonus + generalBonus + cardFriendBonus;
+    var effectiveRate = card.base + totalBonus;
+    var prob = (100 + effectiveRate) / (550 + effectiveRate);
+    probs.push(prob);
+    var formulaEl = document.getElementById('card-formula-' + idx);
+    var probEl = document.getElementById('card-prob-' + idx);
+    if(formulaEl && probEl){
+      formulaEl.textContent = '實效: ' + effectiveRate + ' (+' + totalBonus + ')';
+      probEl.textContent = (prob * 100).toFixed(1) + '%';
+    }
+  });
+
+  var dist = calculatePoissonBinomial(probs);
+  var ev = probs.reduce(function(a,b){ return a + b; }, 0);
+  var ge3 = dist.slice(3).reduce(function(a,b){ return a + b; }, 0) * 100;
+  document.getElementById('stat-ev').textContent = ev.toFixed(2) + ' 人';
+  document.getElementById('stat-ge3').textContent = ge3.toFixed(2) + '%';
+
+  var barContainer = document.getElementById('prob-bars');
+  barContainer.innerHTML = '';
+  for(var k = 0; k <= 5; k++){
+    var p = dist[k];
+    var widthPct = Math.min(Math.max(p * 100, 0), 100);
+    var barClass = 'fill-slate', textClass = 'c-slate';
+    if(k >= 3){ barClass = 'fill-purple'; textClass = 'c-purple'; }
+    else if(k === 2){ barClass = 'fill-blue'; textClass = 'c-blue'; }
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML =
+      '<div class="bar-top">' +
+        '<span class="bar-name ' + textClass + '"><span class="bar-num">' + k + '</span>同時 ' + k + ' 人亮彩</span>' +
+        '<span class="bar-pct ' + textClass + '">' + (p * 100).toFixed(2) + '%</span>' +
+      '</div>' +
+      '<div class="bar-track"><div class="bar-fill ' + barClass + '" style="width:' + widthPct + '%"></div></div>';
+    barContainer.appendChild(row);
+  }
+}
+
+document.querySelectorAll('.outing-btn').forEach(function(btn){
+  btn.addEventListener('click', function(e){
+    document.querySelectorAll('.outing-btn').forEach(function(b){
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    var target = e.currentTarget;
+    target.classList.add('active');
+    target.setAttribute('aria-pressed', 'true');
+    state.outingBonus = parseInt(target.dataset.val, 10);
     update();
-  </script>
+  });
+});
+
+document.getElementById('check-friend-hit').addEventListener('change', function(e){
+  state.friendHitBonus = e.target.checked;
+  update();
+});
+document.getElementById('check-island').addEventListener('change', function(e){
+  state.islandBonus = e.target.checked;
+  update();
+});
+
+function initThemeToggle(){
+  var btn = document.getElementById('theme-toggle');
+  function sync(){
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? '切換淺色模式' : '切換深色模式');
+  }
+  btn.addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try{ localStorage.setItem('uma-rainbow-theme', next); }catch(e){}
+    sync();
+  });
+  sync();
+}
+
+initThemeToggle();
+initCardsUI();
+initCardPicker();
+initFacilitiesUI();
+update();
+</script>
 </body>
 </html>
